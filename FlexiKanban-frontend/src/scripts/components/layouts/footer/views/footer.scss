@@ -1,0 +1,210 @@
+@use '../../../../../css/parametrs/parametrs' as par;
+
+.footer {
+  background-color: var(--footer-bg);
+  color: var(--footer-text);
+  padding: 3rem 1rem 1rem;
+  position: relative;
+  overflow: hidden;
+  transition: all var(--transition-duration);
+
+  // Оставляем прозрачный зазор под нижним тулбаром iOS Safari, чтобы Liquid Glass
+  // не подхватывал фон футера как сплошную заливку.
+  @supports (margin-bottom: env(safe-area-inset-bottom)) {
+    margin-bottom: env(safe-area-inset-bottom);
+  }
+
+  &__content {
+    max-width: par.$max-width-head;
+    margin: 0 auto 2rem;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2.5rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  &__section {
+    padding: 0.5rem;
+    border-radius: par.$border-radius-md;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+    &:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--footer-section-hover-shadow);
+    }
+  }
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.3rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--footer-section-border);
+
+    .material-icons {
+      color: var(--footer-section-icon-color);
+      transition: transform 0.3s ease;
+      cursor: default;
+    }
+
+    &:hover .material-icons {
+      transform: rotate(360deg);
+    }
+  }
+
+  &__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0.5rem;
+      border-radius: 6px;
+      transition: background 0.3s ease;
+
+      .material-icons {
+        cursor: default;
+        user-select: none;
+      }
+
+      &:hover {
+        background: var(--footer-item-hover-bg);
+      }
+    }
+  }
+
+  &__link {
+    color: inherit;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    border: none;
+    background: none;
+    font: inherit;
+    appearance: none;
+    transition: all 0.3s ease;
+
+    &:hover {
+      color: var(--hover-color);
+      transform: translateX(5px);
+
+      .material-icons {
+        color: var(--footer-link-icon-hover);
+      }
+    }
+
+    &:focus-visible {
+      outline: none;
+      border-radius: par.$border-radius-sm;
+      box-shadow: var(--focus-ring-shadow);
+    }
+
+    .material-icons {
+      transition: all 0.3s ease;
+      cursor: default;
+    }
+  }
+
+  &__bottom {
+    text-align: center;
+    padding-top: 2rem;
+    position: relative;
+
+    p {
+      margin: 0;
+      opacity: 0.8;
+    }
+  }
+
+  &__bottom-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: par.$max-width-head;
+    margin: 0 auto;
+    padding: 0 0.5rem;
+  }
+
+  &__contact {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    border: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    padding: 0;
+    appearance: none;
+    transition: color 0.25s ease, transform 0.2s ease;
+
+    &:hover {
+      color: var(--hover-color);
+      transform: translateX(5px);
+
+      .material-icons {
+        color: var(--footer-link-icon-hover);
+      }
+    }
+
+    &:focus-visible {
+      outline: none;
+      border-radius: par.$border-radius-sm;
+      box-shadow: var(--focus-ring-shadow);
+    }
+
+    .material-icons {
+      transition: color 0.25s ease;
+      cursor: pointer;
+    }
+  }
+
+  &__decorative-line {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80%;
+    height: 2px;
+    background: var(--footer-decorative-line);
+    opacity: 0.3;
+  }
+}
+
+@media (max-width: par.$breakpoint-md) {
+  .footer__content {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .footer__section {
+    text-align: center;
+
+    &:hover {
+      transform: none;
+    }
+  }
+
+  .footer__title {
+    justify-content: center;
+  }
+
+  .footer__list li {
+    justify-content: center;
+  }
+
+  .footer__bottom-inner {
+    text-align: center;
+  }
+}

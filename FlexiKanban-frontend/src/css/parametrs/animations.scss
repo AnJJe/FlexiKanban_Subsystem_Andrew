@@ -1,0 +1,4 @@
+@keyframes arrow-glow {
+  0%, 100% { opacity: calc(var(--decor-opacity) * 2); }
+  50% { opacity: calc(var(--decor-opacity) * 3); }
+}

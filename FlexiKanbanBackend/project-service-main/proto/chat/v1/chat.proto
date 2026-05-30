@@ -1,0 +1,97 @@
+syntax = "proto3";
+
+package chat.v1;
+
+option go_package = "project-service-main/proto/chat/v1;chatv1";
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+enum ChatType {
+  CHAT_TYPE_UNSPECIFIED = 0;
+  CHAT_TYPE_TASK = 1;
+  CHAT_TYPE_KANBAN = 2;
+  CHAT_TYPE_PROJECT = 3;
+  CHAT_TYPE_USER = 4;
+}
+
+message ChatMember {
+  string user_id = 1;
+  string role = 2;
+  string display_name = 3;
+  string avatar_url = 4;
+}
+
+message ChatMetadata {
+  string chat_id = 1;
+  ChatType chat_type = 2;
+  string external_parent_id = 3;
+  string title = 4;
+  string avatar_url = 5;
+  repeated ChatMember members = 6;
+  map<string, string> social_network = 7;
+  map<string, string> extra = 8;
+}
+
+message MessageSender {
+  string user_id = 1;
+  string display_name = 2;
+  string avatar_url = 3;
+  string role = 4;
+}
+
+message ChatMessage {
+  string message_id = 1;
+  string chat_id = 2;
+  ChatType chat_type = 3;
+  MessageSender sender = 4;
+  google.protobuf.Timestamp edited_at = 5;
+  string content = 6;
+  string status = 7;
+  map<string, string> attributes = 8;
+}
+
+message CreateChatRequest {
+  ChatMetadata metadata = 1;
+}
+
+message CreateChatResponse {
+  ChatMetadata metadata = 1;
+}
+
+message PostMessageRequest {
+  ChatMessage message = 1;
+}
+
+message PostMessageResponse {
+  ChatMessage message = 1;
+}
+
+message ListMessagesRequest {
+  string chat_id = 1;
+  ChatType chat_type = 2;
+  int32 limit = 3;
+  string paging_token = 4;
+}
+
+message ListMessagesResponse {
+  repeated ChatMessage messages = 1;
+  string next_paging_token = 2;
+}
+
+message GetChatRequest {
+  string chat_id = 1;
+  ChatType chat_type = 2;
+}
+
+message GetChatResponse {
+  ChatMetadata metadata = 1;
+}
+
+service ChatService {
+  rpc InitializeSchema(google.protobuf.Empty) returns (google.protobuf.Empty);
+  rpc CreateChat(CreateChatRequest) returns (CreateChatResponse);
+  rpc GetChat(GetChatRequest) returns (GetChatResponse);
+  rpc PostMessage(PostMessageRequest) returns (PostMessageResponse);
+  rpc ListMessages(ListMessagesRequest) returns (ListMessagesResponse);
+}

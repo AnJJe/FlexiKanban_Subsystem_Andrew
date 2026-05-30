@@ -1,0 +1,301 @@
+// ─── Share Invite Modal Styles ───
+// Модалка creator-flow: показывает invite-ссылку и QR для старта direct chat.
+// Фирменная стилистика FlexiKanban: тёмно-фиолетовые фоны, glassmorphism, accent-цвет.
+
+.share-invite__overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10010;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.share-invite__modal {
+    width: 100%;
+    max-width: 440px;
+    max-height: calc(100vh - 48px);
+    border-radius: 24px;
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(168, 85, 247, 0.12);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    :global([data-theme="dark"]) & {
+        background: #1a0033;
+    }
+}
+
+.share-invite__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.14) 0%, rgba(99, 102, 241, 0.09) 100%);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.share-invite__header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.share-invite__title {
+    font-weight: 700 !important;
+    font-size: 1rem !important;
+    color: var(--text-color);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.share-invite__body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 22px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+
+    &::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: var(--border-color);
+        border-radius: 2px;
+    }
+}
+
+.share-invite__description {
+    margin: 0;
+    color: var(--text-color-2);
+    font-size: 0.88rem;
+    line-height: 1.45;
+    text-align: center;
+}
+
+.share-invite__loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 2rem 0;
+    color: var(--text-color-2);
+    font-size: 0.88rem;
+}
+
+.share-invite__error {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 1.75rem 1rem;
+    background: var(--error-bg, rgba(239, 68, 68, 0.08));
+    border: 1px solid var(--error-border, rgba(239, 68, 68, 0.3));
+    color: var(--error-text, #ef4444);
+    border-radius: 14px;
+    text-align: center;
+    font-size: 0.88rem;
+}
+
+.share-invite__retry {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.9rem;
+    background: transparent;
+    border: 1px solid currentColor;
+    color: inherit;
+    font-weight: 600;
+    font-size: 0.82rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s;
+
+    &:hover {
+        background: rgba(239, 68, 68, 0.1);
+    }
+}
+
+.share-invite__person {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: rgba(var(--accent-color-rgb), 0.06);
+    border: 1px solid var(--border-color);
+}
+
+.share-invite__person-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+}
+
+.share-invite__person-name {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--text-color);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.share-invite__person-hint {
+    font-size: 0.75rem;
+    color: var(--text-color-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.share-invite__qr-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.share-invite__qr-box {
+    padding: 16px;
+    background: #ffffff;
+    border-radius: 18px;
+    border: 1px solid rgba(168, 85, 247, 0.25);
+    box-shadow: 0 6px 24px rgba(168, 85, 247, 0.18);
+    display: inline-flex;
+    position: relative;
+
+    :global([data-theme="dark"]) & {
+        background: #ffffff;
+        box-shadow: 0 8px 30px rgba(168, 85, 247, 0.28);
+    }
+
+    // Декоративное свечение за QR
+    &::before {
+        content: '';
+        position: absolute;
+        inset: -4px;
+        border-radius: 20px;
+        background: linear-gradient(135deg, rgba(168, 85, 247, 0.35), rgba(99, 102, 241, 0.2));
+        z-index: -1;
+        filter: blur(10px);
+        opacity: 0.6;
+    }
+}
+
+.share-invite__qr-caption {
+    font-size: 0.8rem;
+    color: var(--text-color-2);
+    text-align: center;
+}
+
+.share-invite__link-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 8px 8px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: rgba(var(--accent-color-rgb), 0.04);
+}
+
+.share-invite__link-text {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.82rem;
+    color: var(--text-color);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+}
+
+.share-invite__icon-btn--active {
+    background: rgba(34, 197, 94, 0.12) !important;
+}
+
+.share-invite__share-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.85rem 1.25rem;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #a855f7 0%, #6366f1 100%);
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 6px 24px rgba(168, 85, 247, 0.35);
+
+    &:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 10px 30px rgba(168, 85, 247, 0.45);
+    }
+
+    &:active {
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 767px) {
+    .share-invite__overlay {
+        padding: 16px 12px;
+        align-items: center;
+        background: transparent;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+
+    .share-invite__modal {
+        max-width: none;
+        max-height: calc(100vh - 32px);
+        border-radius: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .share-invite__overlay {
+        padding: 12px;
+    }
+
+    .share-invite__modal {
+        max-height: calc(100vh - 24px);
+        border-radius: 20px;
+    }
+
+    .share-invite__header {
+        padding: 14px 16px;
+    }
+
+    .share-invite__body {
+        padding: 16px 16px 18px;
+        gap: 14px;
+    }
+
+    .share-invite__qr-box {
+        padding: 12px;
+    }
+
+    .share-invite__link-row {
+        padding: 6px 6px 6px 10px;
+    }
+
+    .share-invite__link-text {
+        font-size: 0.75rem;
+    }
+}

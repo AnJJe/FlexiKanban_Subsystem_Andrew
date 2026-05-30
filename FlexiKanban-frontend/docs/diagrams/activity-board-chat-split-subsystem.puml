@@ -1,0 +1,371 @@
+@startuml activity-board-chat-split-subsystem
+' Диаграмма построена как UML Activity Diagram:
+' начальный/конечный узлы, дорожки ответственности, guards, fork/join и циклы.
+' Основание нотации: OMG UML 2.5.1, Activity Diagram / Activity Partition.
+' Формат выбран PlantUML, потому что он хранится как текст и удобен для версионирования.
+
+!theme plain
+!pragma useVerticalIf on
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam activityFontSize 12
+skinparam activityArrowFontSize 11
+skinparam linetype ortho
+skinparam shadowing false
+skinparam roundcorner 10
+
+title Диаграмма деятельности подсистемы коллективного управления задачами\n(доска, файлы, чаты, декомпозиция задач)
+
+legend right
+  **Границы подсистемы**
+  Входит: frontend-доска, project-service контур досок/задач/файлов,
+  chat-service и split-service.
+  Внешнее окружение: user-service/JWT, moderation-service, notification-service.
+
+  **Обозначения**
+  WS — WebSocket, PG — PostgreSQL,
+  FS — файловое хранилище, C* — Cassandra.
+endlegend
+
+|#E8F4FD|Пользователь|
+start
+:Открывает маршрут\n/projects/:projectId/boards/:boardId;
+
+|#FFF3E0|Frontend\nReact/Vite|
+:Инициализирует BoardPage\nи presenter useBoardPresenter;
+:Проверяет состояние авторизации\nчерез AuthContext и access token;
+
+if (Access token доступен?) then (да)
+  :Готовит запросы к backend\nчерез apiClient;
+else (нет)
+  |#E8F4FD|Пользователь|
+  :Проходит внешний auth-flow;
+
+  |#FFF3E0|Frontend\nReact/Vite|
+  :Возвращается к защищенному\nмаршруту доски;
+endif
+
+|#FFF3E0|Frontend\nReact/Vite|
+:Первичная загрузка\nрабочей области доски;
+
+|#FFF3E0|Frontend\nReact/Vite|
+  fork
+    :GET /projects/{projectId}/boards/{boardId};
+
+    |#E8F5E9|Project Service\nGo/Chi|
+    :Проверяет JWT, сессию\nи доступ к доске;
+
+    |#F1F8E9|Данные и брокеры|
+    :PG: читает метаданные доски;
+
+    |#E8F5E9|Project Service\nGo/Chi|
+    :Возвращает Board;
+
+  fork again
+    |#FFF3E0|Frontend\nReact/Vite|
+    :GET /projects/{projectId}/boards/{boardId}/columns;
+
+    |#E8F5E9|Project Service\nGo/Chi|
+    :Получает колонки доски;
+
+    |#F1F8E9|Данные и брокеры|
+    :PG: читает columns;
+
+    |#E8F5E9|Project Service\nGo/Chi|
+    :Возвращает список колонок;
+
+  fork again
+    |#FFF3E0|Frontend\nReact/Vite|
+    :POST /projects/{projectId}/boards/{boardId}/tasks/search;
+
+    |#E8F5E9|Project Service\nGo/Chi|
+    :Выполняет поиск задач\nс учетом доступа и подпроектов;
+
+    |#F1F8E9|Данные и брокеры|
+    :PG: читает tasks\nи связи задач;
+
+    |#E8F5E9|Project Service\nGo/Chi|
+    :Возвращает tasks и total;
+
+  fork again
+    |#FFF3E0|Frontend\nReact/Vite|
+    :GET /projects/{projectId}/boards/{boardId}/files;
+
+    |#E8F5E9|Project Service\nGo/Chi|
+    :Получает метаданные файлов доски;
+
+    |#F1F8E9|Данные и брокеры|
+    :PG: читает file records;\nFS: хранит бинарные файлы;
+
+    |#E8F5E9|Project Service\nGo/Chi|
+    :Возвращает список BoardFile;
+  end fork
+
+  |#FFF3E0|Frontend\nReact/Vite|
+  :Сортирует колонки и задачи,\nрендерит BoardPage;
+  :Отображает BoardPageHeader,\nBoardColumnsSection, BoardFilesWidget;
+
+  fork
+    :POST /projects/{projectId}/boards/{boardId}/ws/token;
+
+    |#E8F5E9|Project Service\nGo/Chi|
+    :Выдает краткоживущий\nboard WS token;
+
+    |#FFF3E0|Frontend\nReact/Vite|
+    :GET WS /projects/{projectId}/boards/{boardId}/ws?token=...;
+
+    |#E8F5E9|Project Service\nGo/Chi|
+    :Подключает клиента к board room\nи user room;
+
+  fork again
+    |#FFF3E0|Frontend\nReact/Vite|
+    :GET /projects/{projectId}/users\nдля справочника участников;
+
+    |#E8F5E9|Project Service\nGo/Chi|
+    :Возвращает участников проекта\nдля назначения и DM;
+  end fork
+
+|#E8F4FD|Пользователь|
+while (Пользователь продолжает работу с доской?) is (да)
+  :Выбирает действие\nв рабочей области;
+
+  if (Создать/редактировать/переместить\nколонку или задачу?) then (да)
+    |#FFF3E0|Frontend\nReact/Vite|
+    :Открывает AddColumnModal,\nQuickAddTaskModal или TaskDetailModal;
+    :Валидирует ввод и формирует DTO;
+
+    |#E8F5E9|Project Service\nGo/Chi|
+    if (Тип операции?) then (колонка)
+      :POST/PUT/DELETE /columns\nили PUT /columns/reorder;
+    else (задача)
+      :POST/PUT/DELETE /tasks,\nPOST /tasks/{taskId}/move;
+    endif
+    :Проверяет доступ и бизнес-правила;
+
+    |#F1F8E9|Данные и брокеры|
+    :PG: сохраняет новое состояние\nдоски, колонок или задач;
+
+    |#E8F5E9|Project Service\nGo/Chi|
+    :Публикует board/project WS event\n(column.*, task.*, board.*);
+
+    |#FFF3E0|Frontend\nReact/Vite|
+    :Применяет optimistic update\nили перезагружает columns/tasks;
+    :Показывает результат через toast;
+
+  elseif (Загрузить/скачать/удалить файл?) then (да)
+    |#FFF3E0|Frontend\nReact/Vite|
+    if (Файл относится к доске?) then (да)
+      :POST/GET/DELETE boardFilesApi;
+    else (нет, файл задачи)
+      :POST/GET/DELETE tasksApi\nдля /tasks/{taskId}/files;
+    endif
+
+    |#E8F5E9|Project Service\nGo/Chi|
+    :Проверяет доступ к проекту,\nдоске и задаче;
+
+    |#F1F8E9|Данные и брокеры|
+    :FS: пишет или читает бинарный файл;\nPG: обновляет метаданные файла;
+
+    |#E8F5E9|Project Service\nGo/Chi|
+    :Возвращает BoardFile/TaskFile\nили blob-ответ;
+
+    |#FFF3E0|Frontend\nReact/Vite|
+    :Обновляет виджеты файлов\nили запускает browser download;
+
+  elseif (Открыть анализ задачи?) then (да)
+    |#FFF3E0|Frontend\nReact/Vite|
+    :GET /tasks/{taskId}/analysis\nс include_subtasks/task_ids;
+
+    |#E8F5E9|Project Service\nGo/Chi|
+    :Собирает Kano/MoSCoW-отчет\nпо задаче и выбранным подзадачам;
+
+    |#F1F8E9|Данные и брокеры|
+    :PG: читает/сохраняет\nпоказатели анализа;
+
+    |#FFF3E0|Frontend\nReact/Vite|
+    :Показывает TaskAnalysisSection;
+
+    |#E8F4FD|Пользователь|
+    if (Пользователь меняет оценки?) then (да)
+      |#FFF3E0|Frontend\nReact/Vite|
+      :PUT /tasks/{taskId}/analysis;
+
+      |#E8F5E9|Project Service\nGo/Chi|
+      :Сохраняет обновленные\nKano/MoSCoW значения;
+    else (нет)
+      |#FFF3E0|Frontend\nReact/Vite|
+      :Оставляет отчет только для просмотра;
+    endif
+
+  elseif (Запустить декомпозицию задачи?) then (да)
+    |#FFF3E0|Frontend\nReact/Vite|
+    :Проверяет, что описание\nне пустое;
+    :POST /split-api/api/v1/tasks\n{text: description};
+
+    |#D1C4E9|Split API\nFastAPI|
+    :Валидирует access token;
+    :Создает split task со статусом PENDING;
+
+    |#F1F8E9|Данные и брокеры|
+    :Split PG: сохраняет Task;\nKafka: kanban.ml.split.request;
+
+    |#CE93D8|ML Worker\nT5|
+    :Читает request topic;
+    :Определяет язык EN/RU;
+    :Собирает динамический batch;
+
+    if (Язык задачи?) then (RU)
+      :Запускает ruT5-base;
+    else (EN/ fallback)
+      :Запускает flan-t5-base;
+    endif
+    :Нормализует output\nи разбивает по <sep>;
+
+    |#F1F8E9|Данные и брокеры|
+    :Kafka: kanban.ml.split.result;\nSplit PG: TextPart и MergeResult;
+
+    |#D1C4E9|Split API\nFastAPI|
+    :Обновляет статус DONE/ERROR;
+
+    |#FFF3E0|Frontend\nReact/Vite|
+    repeat
+      :GET /split-api/api/v1/tasks/{taskId}\n(polling в useTaskSplit);
+    repeat while (Статус PENDING?) is (да) not (нет)
+
+    if (Статус DONE и частей >= 2?) then (да)
+      :Показывает редактируемые\nчерновики TaskSplitDraft;
+
+      |#E8F4FD|Пользователь|
+      if (Принимает декомпозицию?) then (да)
+        |#FFF3E0|Frontend\nReact/Vite|
+        :Нормализует черновики;
+        :PUT исходной задачи\nпервой частью;
+        :POST новых задач\nдля остальных частей;
+        :POST /tasks/{sourceTaskId}/move\nдля сохранения порядка;
+
+        |#E8F5E9|Project Service\nGo/Chi|
+        :Сохраняет обновленную задачу,\nновые задачи и порядок;
+
+        |#F1F8E9|Данные и брокеры|
+        :PG: фиксирует результат\nв доске проекта;
+
+        |#E8F5E9|Project Service\nGo/Chi|
+        :Рассылает task.updated,\ntask.created, task.moved;
+
+        |#FFF3E0|Frontend\nReact/Vite|
+        :Перезагружает columns/tasks\nи очищает split-секцию;
+      else (нет)
+        |#FFF3E0|Frontend\nReact/Vite|
+        :Отклоняет результат\nи сбрасывает split state;
+      endif
+    else (нет)
+      :Показывает ошибку split-сервиса\nили таймаут обработки;
+    endif
+
+    note right
+      Split service также поддерживает WS /ws/{taskId},
+      но текущий frontend-сценарий использует polling.
+    end note
+
+  elseif (Открыть/использовать чат?) then (да)
+    |#FFF3E0|Frontend\nReact/Vite|
+    :Открывает ChatPanel или DirectMessagesModal;
+
+    if (Нужен scoped chat link?) then (project/kanban/task)
+      :POST /projects/{projectId}/chats/{chatId}/token;
+
+      |#E8F5E9|Project Service\nGo/Chi|
+      :Проверяет chat_link;\nпри необходимости лениво создает\nproject/kanban/task chat link;
+      :Выдает chat token;
+    else (user/DM)
+      |#FFF3E0|Frontend\nReact/Vite|
+      :POST /chats/user\nили /projects/{projectId}/user-chats/direct;
+
+      |#E8F5E9|Project Service\nGo/Chi|
+      :Создает или переиспользует\nDM chat link;
+      :Выдает chat token;
+    endif
+
+    |#FFF3E0|Frontend\nReact/Vite|
+    fork
+      :GET /api/v1/chats/{chatType}/{chatId}/messages?token=...;
+
+      |#FCE4EC|Chat Service\nGo/Chi|
+      :Валидирует chat token\nчерез project-service internal endpoint;
+
+      |#F1F8E9|Данные и брокеры|
+      :C*: читает историю сообщений\nи метаданные чата;
+
+      |#FCE4EC|Chat Service\nGo/Chi|
+      :Возвращает историю\nс учетом safe mode;
+
+    fork again
+      |#FFF3E0|Frontend\nReact/Vite|
+      :GET WS /api/v1/chats/{chatType}/{chatId}/ws?token=...;
+
+      |#FCE4EC|Chat Service\nGo/Chi|
+      :Подключает клиента\nк chat room;
+    end fork
+
+    |#E8F4FD|Пользователь|
+    if (Сообщение без вложений\nи WS открыт?) then (да)
+      |#FFF3E0|Frontend\nReact/Vite|
+      :Отправляет JSON через WS;
+
+      |#FCE4EC|Chat Service\nGo/Chi|
+      :Сохраняет сообщение\nи рассылает message.created;
+    else (вложения или fallback)
+      |#FFF3E0|Frontend\nReact/Vite|
+      :POST multipart /messages\nс attachments и token;
+
+      |#FCE4EC|Chat Service\nGo/Chi|
+      :Проверяет лимиты вложений\nи storage guard;
+
+      |#F1F8E9|Данные и брокеры|
+      :C*: сохраняет message metadata;\nChat FS: сохраняет attachments;
+
+      |#FCE4EC|Chat Service\nGo/Chi|
+      :Рассылает message.created\nв chat room;
+    endif
+
+    |#FFF3E0|Frontend\nReact/Vite|
+    :Обновляет список сообщений,\npreview и download URL вложений;
+
+  elseif (Создать подпроект из задачи?) then (да)
+    |#FFF3E0|Frontend\nReact/Vite|
+    :POST /tasks/{taskId}/subproject\n{title};
+
+    |#E8F5E9|Project Service\nGo/Chi|
+    :Создает дочерний проект/доску\nи связывает с задачей;
+
+    |#F1F8E9|Данные и брокеры|
+    :PG: сохраняет sub_project_id\nи структуру подпроекта;
+
+    |#E8F5E9|Project Service\nGo/Chi|
+    :Рассылает task.subproject.created;
+
+    |#FFF3E0|Frontend\nReact/Vite|
+    :Обновляет задачу\nи предлагает переход в подпроект;
+
+  else (нет действия)
+    |#FFF3E0|Frontend\nReact/Vite|
+    :Ожидает следующего действия\nи входящих WS-событий;
+  endif
+
+  |#FFF3E0|Frontend\nReact/Vite|
+  :Обрабатывает входящие WS-события\nот project-service и chat-service;
+  :Синхронизирует локальное состояние\nбез перезагрузки страницы;
+
+endwhile (нет)
+
+|#E8F4FD|Пользователь|
+:Закрывает доску\nили переходит в другой раздел;
+
+|#FFF3E0|Frontend\nReact/Vite|
+:Закрывает WS-подключения,\nсбрасывает временные состояния;
+
+stop
+
+@enduml

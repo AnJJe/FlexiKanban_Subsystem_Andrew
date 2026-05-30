@@ -1,0 +1,340 @@
+.sectionHeader {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.headerTitle {
+    color: var(--text-color) !important;
+    font-weight: 600 !important;
+}
+
+.headerSpinner {
+    color: var(--accent-color) !important;
+    margin-left: 4px;
+}
+
+.statusChip {
+    height: 20px !important;
+    font-size: 0.68rem !important;
+    font-weight: 600 !important;
+    border: none !important;
+}
+
+.sectionDescription {
+    color: var(--text-color-2) !important;
+    margin-bottom: 16px !important;
+}
+
+.analysisCard {
+    padding: 16px;
+    border-radius: 14px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    transition: border-color 0.2s;
+}
+
+.analysisCard:hover {
+    border-color: rgba(var(--accent-color-rgb), 0.3);
+}
+
+.cardSpacing {
+    margin-bottom: 16px;
+}
+
+.cardHeader {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.cardTitle {
+    color: var(--text-color) !important;
+    font-weight: 600 !important;
+}
+
+.helpIcon {
+    font-size: 16px !important;
+    color: var(--text-color-2) !important;
+    cursor: help;
+}
+
+.cardIntro {
+    color: var(--text-color-2) !important;
+    display: block !important;
+    margin-bottom: 12px !important;
+}
+
+.categoryList {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+}
+
+.categoryChip {
+    cursor: pointer !important;
+    transition: all 0.2s !important;
+}
+
+.selectedHint {
+    margin-bottom: 12px !important;
+    padding: 6px 12px !important;
+    border-radius: 8px !important;
+    color: var(--text-color) !important;
+    font-size: 0.8rem !important;
+    border-left-width: 3px !important;
+    border-left-style: solid !important;
+}
+
+.sliderBlock {
+    padding: 0 8px;
+}
+
+.sliderLabel {
+    color: var(--text-color-2) !important;
+    margin-bottom: 4px !important;
+    display: block !important;
+}
+
+.slider {
+    color: var(--accent-color) !important;
+}
+
+.slider :global(.MuiSlider-markLabel) {
+    color: var(--text-color-2);
+    font-size: 0.7rem;
+}
+
+.slider :global(.MuiSlider-thumb) {
+    width: 18px;
+    height: 18px;
+}
+
+.slider :global(.MuiSlider-thumb:hover),
+.slider :global(.MuiSlider-thumb.Mui-focusVisible) {
+    box-shadow: 0 0 0 6px rgba(var(--accent-color-rgb), 0.16);
+}
+
+.slider :global(.MuiSlider-rail) {
+    opacity: 0.2;
+}
+
+.textFieldSpacing {
+    margin-top: 8px !important;
+}
+
+.savedRow {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.savedLabel {
+    color: var(--text-color-2) !important;
+}
+
+.summarySection {
+    margin-bottom: 12px;
+}
+
+.summaryTitle {
+    color: var(--text-color-2) !important;
+    display: block !important;
+    margin-bottom: 8px !important;
+    font-weight: 500 !important;
+}
+
+.summaryGrid {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: 1fr;
+}
+
+.summaryCard {
+    padding: 12px;
+}
+
+.summaryCardTitle {
+    color: var(--text-color) !important;
+    margin-bottom: 8px !important;
+    font-size: 0.82rem !important;
+}
+
+.summaryFooter {
+    margin-top: 8px;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.summaryMeta {
+    color: var(--text-color-2) !important;
+}
+
+.distributionList {
+    display: grid;
+    gap: 6px;
+}
+
+.distributionItem {
+    display: grid;
+    gap: 2px;
+}
+
+.distributionHeader {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.distributionLabel {
+    color: var(--text-color) !important;
+    font-size: 0.7rem !important;
+}
+
+.distributionCount {
+    color: var(--text-color-2) !important;
+    font-size: 0.7rem !important;
+}
+
+.progress {
+    height: 8px !important;
+    border-radius: 4px !important;
+    background: rgba(var(--accent-color-rgb), 0.08) !important;
+}
+
+.progress :global(.MuiLinearProgress-bar) {
+    border-radius: 4px;
+}
+
+.accordion {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.accordion::before {
+    display: none;
+}
+
+.accordion:global(.Mui-expanded) {
+    margin: 0 !important;
+}
+
+.accordionSummary {
+    padding: 0 !important;
+    min-height: auto !important;
+}
+
+.accordionSummary :global(.MuiAccordionSummary-content) {
+    margin: 8px 0 !important;
+}
+
+.accordionIcon {
+    color: var(--text-color-2) !important;
+    font-size: 18px !important;
+}
+
+.accordionDetails {
+    padding: 0 !important;
+    padding-top: 0 !important;
+}
+
+.settingsLabel {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.settingsIcon {
+    font-size: 16px !important;
+    color: var(--text-color-2) !important;
+}
+
+.settingsTitle {
+    color: var(--text-color-2) !important;
+    font-weight: 500 !important;
+}
+
+.tasksChip {
+    height: 18px !important;
+    font-size: 0.65rem !important;
+    border: none !important;
+}
+
+.accordionText {
+    color: var(--text-color-2) !important;
+    margin-bottom: 12px !important;
+    font-size: 0.8rem !important;
+}
+
+.subtasksCheckbox :global(.MuiCheckbox-root) {
+    color: var(--text-color-2);
+}
+
+.subtasksCheckbox :global(.MuiCheckbox-root.Mui-checked) {
+    color: var(--accent-color);
+}
+
+.checkboxText {
+    color: var(--text-color) !important;
+}
+
+.extraTasksField {
+    margin-top: 8px !important;
+}
+
+.scopeTaskList {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.scopeTaskLabel {
+    color: var(--text-color-2) !important;
+    width: 100%;
+    margin-bottom: 4px !important;
+}
+
+.scopeTaskChip {
+    height: 22px !important;
+    font-size: 0.72rem !important;
+    background: transparent !important;
+    color: var(--text-color) !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+.snapshotList {
+    display: grid;
+    gap: 8px;
+}
+
+.snapshotRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: rgba(var(--accent-color-rgb), 0.03);
+    border: 1px solid var(--border-color);
+}
+
+.snapshotTitle {
+    color: var(--text-color) !important;
+    font-weight: 500 !important;
+    font-size: 0.8rem !important;
+    flex: 1;
+    min-width: 120px;
+}
+
+@media (min-width: 600px) {
+    .summaryGrid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

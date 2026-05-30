@@ -1,0 +1,340 @@
+// Цвета
+@use 'sass:color';
+
+$primary-dark: #1a0030;
+$primary-color: #2a004a;
+$primary-mid: #3f006f;
+
+$secondary-dark: #6a3a7d;
+$secondary-color: #87479d;
+$secondary-mid: #a05fb8;
+
+$tertiary-dark: #a86bc1;
+$tertiary-color: #ce85e1;
+$tertiary-mid: #e0a5f0;
+
+$quaternary-color: #e6d5f9;
+$quaternary-mid: #f0d5ff;
+$quaternary-light: #f0e5ff;
+
+$quinary-color: #f7e3fe;
+$quinary-light: #fff5ff;
+
+// Основные величины
+$max-width-head: 1400px;
+$max-width: 1200px;
+$title-size: 2rem;
+$title-margin-bottom: 3rem;
+$main-content-z-index: 3;
+
+// Общие стилевые константы
+$border-radius-sm: 8px;
+$border-radius-md: 12px;
+$border-radius-lg: 16px;
+$base-transition: all 0.3s var(--ease-out-quad);
+$base-shadow: var(--card-shadow);
+$hover-shadow: var(--card-hover-shadow);
+
+// Отступы
+$section-padding: 4rem 2rem;
+$card-padding-sm: 1.5rem;
+$card-padding-md: 2rem;
+
+// Breakpoints
+$breakpoint-md: 768px;
+
+// Темы
+:root {
+  // Светлая тема (по умолчанию)
+
+  // Базовые цвета
+  --background-color: #{$quinary-light};
+  --bg-color: var(--background-color);
+  --text-color: #{$primary-dark};
+  --text-color-2: #a451c1;
+  --text-white: #ffffff;
+  --hover-color: #{$secondary-color};
+  --hover-color-button: #d673ff;
+
+  // Фоны
+  --main-bg: #{$quinary-light};
+  --card-bg: #ffffff;
+  --modal-bg: #ffffff;
+  --modal-radius: 16px;
+  --modal-radius-mobile: 14px;
+  --modal-shadow: 0 24px 48px rgba(0, 0, 0, 0.2);
+  --modal-backdrop-color: rgba(8, 15, 30, 0.5);
+  --secondary-bg: #f7f2ff;
+  --surface-elevated: rgba(255, 255, 255, 0.98);
+  --surface-elevated-strong: rgba(247, 242, 255, 0.98);
+  --border-color: #{$quaternary-mid};
+
+  // Акцентные цвета
+  --accent-color: #{$secondary-color};
+  --accent-color-rgb: 135, 71, 157;
+  --accent-color-button: #{$secondary-color};
+  --accent-color-button-1: #{$secondary-color};
+  --secondary-color: #{$secondary-color};
+  --darken-accent-color: #{color.adjust($secondary-color, $lightness: -10%)};
+  --board-section-accent: #a855f7;
+  --board-section-accent-rgb: 168, 85, 247;
+  --board-section-gradient: linear-gradient(135deg, var(--accent-color) 0%, var(--board-section-accent) 100%);
+  --project-section-accent: #db2777;
+  --project-section-accent-rgb: 219, 39, 119;
+  --project-section-tint-rgb: 236, 72, 153;
+
+  // Градиенты
+  --main-bg-gradient: linear-gradient(135deg,
+      #f0e5ff 0%,
+      #e6d5f9 30%,
+      #ffffff 100%);
+  --accent-gradient: linear-gradient(45deg, #{$secondary-color}, #{$tertiary-color});
+  --gradient-accent: #a855f7;
+  --title-gradient: linear-gradient(45deg, var(--accent-color) 30%, var(--gradient-accent) 90%);
+  --optimized-bg-gradient: linear-gradient(135deg, #{$quaternary-light} 0%, #{$quaternary-color} 30%, #ffffff 100%);
+
+  // Тени и границы
+  --card-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.08);
+  --card-hover-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.12);
+  --card-border: rgba(145, 105, 193, 0.15);
+  --page-title-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: rgba(135, 71, 157, 0.28);
+  --native-icon-filter: none;
+
+  // Декоративные элементы
+  --decor-opacity: 0.08;
+  --decor-color-1: #{rgba($secondary-color, 1)};
+  --decor-color-2: #{rgba($tertiary-color, 0.5)};
+  --tertiary-color: #{$tertiary-color};
+  --accent-surface-soft: rgba(var(--accent-color-rgb), 0.08);
+  --accent-surface-subtle: rgba(var(--accent-color-rgb), 0.05);
+  --accent-surface-faint: rgba(var(--accent-color-rgb), 0.04);
+  --accent-surface-hover: rgba(var(--accent-color-rgb), 0.1);
+  --accent-surface-strong: rgba(var(--accent-color-rgb), 0.15);
+  --accent-surface-border-strong: rgba(var(--accent-color-rgb), 0.4);
+  --info-panel-bg: #{rgba($secondary-color, 0.15)};
+  --info-panel-glow-primary: radial-gradient(circle, rgba(135, 71, 157, 0.1) 0%, transparent 70%);
+  --info-panel-glow-secondary: radial-gradient(circle, rgba(206, 133, 225, 0.15) 0%, transparent 70%);
+
+  // CTA и специальные секции
+  --cta-bg: #{rgba($secondary-color, 0.1)};
+  --cta-text: #{$primary-dark};
+  --cta-link-text: #eddbff;
+  --footer-logo-bg: #edd8f7;
+
+  // Избранное (Favorites)
+  --favorites-accent-color: #ffd700;
+  --favorites-accent-color-rgb: 255, 215, 0;
+  --favorites-bg: rgba(255, 215, 0, 0.15);
+  --favorites-border: rgba(255, 215, 0, 0.5);
+  --favorites-header-bg: rgba(255, 215, 0, 0.2);
+  --favorites-header-border: rgba(255, 215, 0, 0.3);
+  --favorites-counter-bg: rgba(255, 215, 0, 0.3);
+  --favorites-text-color: #b89300;
+
+  // Все проекты (All Projects)
+  --all-projects-bg: rgba(255, 255, 255, 0.6);
+  --all-projects-header-bg: rgba(0, 0, 0, 0.02);
+  --all-projects-header-border: var(--border-color);
+  --all-projects-counter-bg: rgba(0, 0, 0, 0.05);
+
+  // Статусы: Успех
+  --success-bg: rgba(76, 175, 80, 0.1);
+  --success-border: #4caf50;
+  --success-text: #1b5e20;
+
+  // Статусы: Ошибка
+  --error-bg: rgba(211, 47, 47, 0.1);
+  --error-border: #d32f2f;
+  --error-text: #b71c1c;
+  --error-color: #ff4d4d;
+  --danger-surface-subtle: rgba(211, 47, 47, 0.04);
+  --danger-surface-soft: rgba(211, 47, 47, 0.08);
+  --danger-surface-hover: rgba(211, 47, 47, 0.1);
+  --danger-surface-emphasis-hover: rgba(211, 47, 47, 0.14);
+
+  // Кнопки действий (Custom Colors)
+  --btn-cancel-bg: #f3ebf6;
+  --btn-cancel-text: #7a6b83;
+  --btn-cancel-hover: #e8ddeb;
+
+  --btn-delete-gradient: linear-gradient(45deg, #d84b79, #f7709b);
+  --btn-delete-shadow: 216, 75, 121;
+
+  // Header и Footer
+  --header-bg: rgba(252, 246, 254, 0.85);
+  --header-text: #{$primary-dark};
+  --header-hover: #{$secondary-color};
+  --header-border: linear-gradient(90deg, transparent, #{$secondary-color}, #{$tertiary-color}, transparent);
+  --header-shadow: 0 4px 24px -4px rgba(135, 71, 157, 0.08);
+  --header-link-hover-bg: rgba(135, 71, 157, 0.08);
+  --focus-ring-shadow: 0 0 0 3px rgba(135, 71, 157, 0.2);
+  --footer-bg: #FCF6FE;
+  --footer-text: #{$primary-dark};
+  --footer-section-hover-shadow: 0 8px 24px rgba(42, 0, 74, 0.1);
+  --footer-section-border: rgba(135, 71, 157, 0.3);
+  --footer-section-icon-color: #{$secondary-color};
+  --footer-item-hover-bg: rgba(230, 213, 249, 0.1);
+  --footer-link-icon-hover: #{$tertiary-color};
+  --footer-decorative-line: linear-gradient(90deg, transparent 0%, #{$secondary-color} 50%, transparent 100%);
+  --landing-title-glow: drop-shadow(0 0 6px rgba(206, 133, 225, 0.5)) drop-shadow(0 0 14px rgba(238, 189, 255, 0.25));
+  --landing-cta-shadow: 0 10px 25px -5px rgba(135, 71, 157, 0.4);
+  --landing-cta-hover-shadow: 0 15px 35px rgba(135, 71, 157, 0.6), 0 0 20px rgba(206, 133, 225, 0.4);
+  --landing-cta-focus-ring: 0 0 0 4px rgba(135, 71, 157, 0.18);
+  --landing-cta-shine: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+
+  // Transitions
+  --transition-duration: 0.4s;
+
+  --ease-out-quad: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+[data-theme="dark"] {
+  // Темная тема
+
+  // Базовые цвета
+  --background-color: #0f001f;
+  --bg-color: var(--background-color);
+  --text-color: #e8cfff;
+  --text-color-2: #e8cfff;
+  --text-white: #ffffff;
+  --hover-color: #ce85e1;
+  --hover-color-button: oklch(0.29 0.15 316.17);
+
+  // Фоны
+  --card-bg: rgba(42, 0, 74, 0.8);
+  --modal-bg: #2a004a;
+  --modal-radius: 16px;
+  --modal-radius-mobile: 14px;
+  --modal-shadow: 0 24px 48px rgba(0, 0, 0, 0.2);
+  --modal-backdrop-color: rgba(8, 15, 30, 0.5);
+  --secondary-bg: rgba(42, 0, 74, 0.5);
+  --surface-elevated: rgba(26, 0, 48, 0.96);
+  --surface-elevated-strong: rgba(36, 6, 62, 0.98);
+  --border-color: rgba(174, 115, 201, 0.3);
+
+  // Акцентные цвета
+  --accent-color: #e0a5f0;
+  --accent-color-rgb: 224, 165, 240;
+  --accent-color-button: rgba(42, 0, 74, 0.8);
+  --accent-color-button-1: rgb(23 1 39 / 80%);
+  --secondary-color: rgba(255, 255, 255, 0.4);
+  --darken-accent-color: #{color.adjust(#e0a5f0, $lightness: -80%)};
+  --board-section-accent: #a855f7;
+  --board-section-accent-rgb: 168, 85, 247;
+  --board-section-gradient: linear-gradient(135deg, var(--accent-color) 0%, var(--board-section-accent) 100%);
+  --project-section-accent: #db2777;
+  --project-section-accent-rgb: 219, 39, 119;
+  --project-section-tint-rgb: 236, 72, 153;
+
+  // Градиенты
+  --main-bg-gradient: linear-gradient(152deg,
+      #1a0030 0%,
+      #2a004a 50%,
+      #3f006f 100%);
+  --accent-gradient: linear-gradient(45deg,
+      #a05fb8,
+      #e0a5f0 70%,
+      #f0d5ff);
+  --gradient-accent: #c084fc;
+  --title-gradient: linear-gradient(45deg, var(--accent-color) 30%, var(--gradient-accent) 90%);
+  --optimized-bg-gradient: linear-gradient(135deg, #{$primary-dark} 0%, #{$primary-color} 30%,  #5a2f6d 60%, #5d177b 100%);
+
+  // Тени и границы
+  --card-shadow:
+    0 8px 24px -6px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(255, 255, 255, 0.05);
+  --card-hover-shadow:
+    0 12px 32px -8px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 0 15px -5px rgba(206, 133, 225, 0.4);
+  --card-border: rgba(145, 105, 193, 0.15);
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: rgba(224, 165, 240, 0.36);
+  --native-icon-filter: brightness(0) saturate(100%) invert(92%) sepia(14%) saturate(862%) hue-rotate(225deg) brightness(100%) contrast(92%);
+
+  // Декоративные элементы
+  --decor-opacity: 0.05;
+  --decor-color-1: #{rgba($tertiary-color, 1)};
+  --decor-color-2: #{rgba($quaternary-color, 1)};
+  --tertiary-color: #{$tertiary-color};
+  --accent-surface-soft: rgba(var(--accent-color-rgb), 0.08);
+  --accent-surface-subtle: rgba(var(--accent-color-rgb), 0.05);
+  --accent-surface-faint: rgba(var(--accent-color-rgb), 0.04);
+  --accent-surface-hover: rgba(var(--accent-color-rgb), 0.1);
+  --accent-surface-strong: rgba(var(--accent-color-rgb), 0.15);
+  --accent-surface-border-strong: rgba(var(--accent-color-rgb), 0.4);
+
+  // CTA и специальные секции
+  --cta-bg: rgba(206, 133, 225, 0.1);
+  --cta-text: #e8cfff;
+  --cta-link-text: #f0d5ff;
+  --footer-logo-bg: #4a1f5f;
+
+  // Избранное (Favorites)
+  --favorites-accent-color: #ffd700;
+  --favorites-accent-color-rgb: 255, 215, 0;
+  --favorites-bg: rgba(255, 215, 0, 0.08);
+  --favorites-border: rgba(255, 215, 0, 0.3);
+  --favorites-header-bg: rgba(255, 215, 0, 0.12);
+  --favorites-header-border: rgba(255, 215, 0, 0.2);
+  --favorites-counter-bg: rgba(255, 215, 0, 0.2);
+  --favorites-text-color: #ffd700;
+
+  // Все проекты (All Projects)
+  --all-projects-bg: rgba(255, 255, 255, 0.1);
+  --all-projects-header-bg: rgba(255, 255, 255, 0.05);
+  --all-projects-header-border: var(--border-color);
+  --all-projects-counter-bg: rgba(255, 255, 255, 0.08);
+
+  // Статусы: Успех
+  --success-bg: rgba(76, 175, 80, 0.15);
+  --success-border: #4caf50;
+  --success-text: #81c784;
+
+  // Статусы: Ошибка
+  --error-bg: rgba(211, 47, 47, 0.15);
+  --error-border: #ef5350;
+  --error-text: #e57373;
+  --error-color: #ff6b6b;
+  --danger-surface-subtle: rgba(211, 47, 47, 0.04);
+  --danger-surface-soft: rgba(211, 47, 47, 0.08);
+  --danger-surface-hover: rgba(211, 47, 47, 0.1);
+  --danger-surface-emphasis-hover: rgba(211, 47, 47, 0.14);
+
+  // Кнопки действий (Custom Colors)
+  --btn-cancel-bg: rgba(220, 190, 230, 0.12);
+  --btn-cancel-text: #d4c0d9;
+  --btn-cancel-hover: rgba(220, 190, 230, 0.2);
+
+  --btn-delete-gradient: linear-gradient(45deg, #c23864, #ea5a86);
+  --btn-delete-shadow: 194, 56, 100;
+
+  // Header и Footer
+  --header-bg: rgba(42, 0, 74, 0.8);
+  --header-text: #e8cfff;
+  --header-hover: #{$tertiary-color};
+  --header-border: linear-gradient(90deg, transparent, #{$tertiary-color}, #{$quaternary-color}, transparent);
+  --header-shadow: 0 4px 24px -4px rgba(206, 133, 225, 0.15);
+  --header-link-hover-bg: rgba(206, 133, 225, 0.1);
+  --focus-ring-shadow: 0 0 0 3px rgba(224, 165, 240, 0.24);
+  --footer-bg: #{$primary-color};
+  --footer-text: #e8cfff;
+  --footer-section-hover-shadow: 0 8px 24px rgba(42, 0, 74, 0.1);
+  --footer-section-border: rgba(135, 71, 157, 0.3);
+  --footer-section-icon-color: #{$secondary-color};
+  --footer-item-hover-bg: rgba(230, 213, 249, 0.1);
+  --footer-link-icon-hover: #{$tertiary-color};
+  --footer-decorative-line: linear-gradient(90deg, transparent 0%, #{$secondary-color} 50%, transparent 100%);
+  --landing-title-glow: drop-shadow(0 0 8px rgba(224, 165, 240, 0.55)) drop-shadow(0 0 20px rgba(240, 213, 255, 0.3));
+  --landing-cta-shadow: 0 10px 25px -5px rgba(206, 133, 225, 0.35);
+  --landing-cta-hover-shadow: 0 15px 35px rgba(206, 133, 225, 0.35), 0 0 20px rgba(240, 213, 255, 0.22);
+  --landing-cta-focus-ring: 0 0 0 4px rgba(224, 165, 240, 0.24);
+  --landing-cta-shine: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+
+  // Transitions
+  --transition-duration: 0.4s;
+
+  --ease-out-quad: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}

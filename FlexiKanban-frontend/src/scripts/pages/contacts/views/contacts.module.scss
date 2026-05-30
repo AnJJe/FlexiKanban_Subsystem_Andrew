@@ -1,0 +1,208 @@
+@use '../../../../css/parametrs/parametrs' as *;
+@use '../../../../css/parametrs/basic-mixins' as *;
+
+.page {
+    padding: $section-padding;
+    max-width: $max-width;
+    margin: 0 auto;
+    z-index: $main-content-z-index;
+}
+
+.hero {
+    margin-bottom: 3rem;
+    text-align: center;
+}
+
+.title {
+    margin: 0;
+    color: var(--accent-color);
+    font-size: 2rem;
+    text-shadow: var(--page-title-shadow);
+    text-wrap: balance;
+}
+
+.titleUnderline {
+    width: 60px;
+    height: 4px;
+    background: var(--accent-gradient);
+    margin: 0.5rem auto 0;
+    border-radius: 2px;
+}
+
+.contentSection {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.grid {
+    display: grid;
+    gap: 3rem;
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.sectionCard {
+    @include card-style;
+    width: 100%;
+    box-sizing: border-box;
+    padding: $card-padding-md;
+}
+
+.sectionTitle {
+    @include flex-center(1rem);
+    margin: 0 0 2rem;
+    color: var(--accent-color);
+    font-size: 1.5rem;
+    text-wrap: balance;
+}
+
+.sectionTitleIcon {
+    font-size: 2rem;
+    cursor: default;
+}
+
+.items {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.item {
+    @include flex-center(1rem);
+    justify-content: space-between;
+    min-width: 0;
+    padding: 1rem;
+    border-radius: $border-radius-md;
+    background: var(--secondary-bg);
+}
+
+.itemLabel {
+    @include flex-center(0.8rem);
+    min-width: 0;
+    font-weight: 500;
+    color: var(--text-color-2);
+    opacity: 0.9;
+}
+
+.itemLabelIcon {
+    font-size: 1.2rem;
+    color: var(--accent-color);
+    cursor: default;
+}
+
+.link {
+    min-width: 0;
+    color: var(--accent-color);
+    font-weight: 500;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    transition:
+        color 0.3s var(--ease-out-quad),
+        text-decoration-color 0.3s var(--ease-out-quad);
+
+    &:hover {
+        color: var(--hover-color);
+        text-decoration: underline;
+    }
+}
+
+.additionalInfo {
+    @include card-style;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 4rem;
+    padding: 3rem 2rem;
+    background: var(--info-panel-bg);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border-color);
+    text-align: center;
+    cursor: default;
+    user-select: none;
+
+    &::before {
+        content: '';
+        position: absolute;
+        bottom: -20%;
+        left: -5%;
+        width: 150px;
+        height: 150px;
+        background: var(--info-panel-glow-primary);
+        pointer-events: none;
+    }
+}
+
+.additionalInfoIcon {
+    margin-bottom: 0.5rem;
+    color: var(--accent-color);
+    font-size: 3rem;
+    opacity: 0.8;
+    animation: pulse-slow 3s infinite ease-in-out;
+}
+
+.additionalInfoText {
+    position: relative;
+    z-index: 1;
+    max-width: 600px;
+    margin: 0;
+    color: var(--text-color);
+    font-size: 1.15rem;
+    font-weight: 500;
+    line-height: 1.6;
+    letter-spacing: 0.01em;
+}
+
+.additionalInfoDecor {
+    position: absolute;
+    top: -50%;
+    right: -10%;
+    width: 250px;
+    height: 250px;
+    background: var(--info-panel-glow-secondary);
+    pointer-events: none;
+    z-index: 0;
+}
+
+@media (max-width: $breakpoint-md) {
+    .page {
+        padding: 2rem 1rem;
+    }
+
+    .item {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .itemLabel {
+        justify-content: center;
+    }
+
+    .link {
+        text-align: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .additionalInfoIcon {
+        animation: none;
+    }
+}
+
+@keyframes pulse-slow {
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 0.7;
+    }
+
+    50% {
+        transform: scale(1.1);
+        opacity: 1;
+    }
+}

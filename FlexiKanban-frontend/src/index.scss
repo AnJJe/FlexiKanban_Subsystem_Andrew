@@ -1,0 +1,267 @@
+@use './scripts/components/layouts/header';
+@use './scripts/components/layouts/footer';
+@use './css/parametrs/parametrs' as *;
+@use './scripts/components/layouts/main';
+@use './css/notifications';
+
+:root {
+  --app-shell-viewport-height: 100vh;
+  --app-background-viewport-height: 100vh;
+}
+
+@supports (height: 100svh) {
+  :root {
+    --app-shell-viewport-height: 100svh;
+  }
+}
+
+@supports (height: 100lvh) {
+  :root {
+    --app-background-viewport-height: 100lvh;
+  }
+}
+
+html {
+  background-color: var(--background-color);
+  background-image: var(--main-bg-gradient);
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center top;
+}
+
+body {
+  margin: 0;
+  min-height: var(--app-shell-viewport-height);
+  position: relative;
+  font-family: 'Roboto', sans-serif;
+  background-color: var(--background-color);
+  background-image: var(--main-bg-gradient);
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center top;
+  color: var(--text-color);
+  transition: background-color var(--transition-duration) var(--ease-out-quad),
+    color var(--transition-duration) var(--ease-out-quad);
+}
+
+.root-content {
+  // Удерживаем контейнер маршрутов растянутым, чтобы при смене страниц не схлопывалась область контента.
+  display: flex;
+  flex-direction: column;
+  min-height: inherit;
+  width: 100%;
+  position: relative;
+  z-index: 1;
+}
+
+.splash-screen {
+  // Существующие стили
+  overflow: hidden;
+  align-items: center;
+  height: 100%;
+  width: 100%;
+  justify-content: center;
+  display: flex;
+  flex-direction: column;
+  z-index: 4;
+  position: absolute;
+  inset: 0;
+  min-height: var(--app-shell-viewport-height);
+  background-color: var(--background-color);
+  background-image: var(--main-bg-gradient);
+
+  &__sheet {
+    position: absolute;
+    border: 2px solid var(--accent-color);
+    width: 80px;
+    height: 80px;
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  &__sheet--top-left {
+    top: 5%;
+    left: 5%;
+    transform: rotate(-5deg);
+  }
+
+  &__sheet--top-right {
+    top: 5%;
+    right: 5%;
+    transform: rotate(5deg);
+  }
+
+  &__sheet--bottom-left {
+    bottom: 5%;
+    left: 5%;
+    transform: rotate(5deg);
+  }
+
+  &__sheet--bottom-right {
+    bottom: 5%;
+    right: 5%;
+    transform: rotate(-5deg);
+  }
+
+  &__content {
+    justify-content: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative; // чтобы логотип и листы располагались относительно друг друга
+  }
+
+  &__particles {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  &__logo {
+    align-items: center;
+    justify-content: center;
+    display: flex;
+    width: 100%;
+    position: relative;
+    font-size: 3.5rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    margin-bottom: 4rem;
+    z-index: 2;
+  }
+
+  &__letter {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: letterDrop 0.8s forwards var(--ease-out-quad);
+    color: var(--accent-color);
+
+    @for $i from 1 through 11 {
+      &:nth-child(#{$i}) {
+        animation-delay: (0.1s * $i) + 0.2s;
+      }
+    }
+  }
+
+  &__loader {
+    position: relative;
+    height: 8px;
+    width: 200px;
+    background: rgba(var(--accent-color-rgb), 0.2);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 2rem; // отступ сверху для отделения от логотипа
+
+    // Исходная анимация полоски
+    &::after {
+      content: '';
+      position: absolute;
+      height: 100%;
+      width: 40%;
+      background: var(--accent-color);
+      animation: loaderProgress 2s infinite var(--ease-out-quad);
+    }
+  }
+
+  // Когда запускается эффект «пламени», к лоадеру добавляется класс .ignite,
+  // и для его ::after применяется анимация flameIgnite
+  .splash-screen__loader.ignite::after {
+    animation: flameIgnite 1s forwards;
+  }
+
+  &.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.8s ease-out, visibility 0.8s;
+  }
+}
+
+// ── Ключевые анимации ──
+
+// Анимация букв
+@keyframes letterDrop {
+  0% {
+    transform: translateY(-40px);
+    opacity: 0;
+  }
+
+  50% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+    text-shadow: 0 0 15px var(--accent-color);
+  }
+}
+
+// Исходная анимация полоски
+@keyframes loaderProgress {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+// Анимация "пламени" (разжигание и затухание полоски)
+@keyframes flameIgnite {
+  0% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+
+  50% {
+    transform: scaleY(1.2);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+}
+
+// Анимация искр – имитирует осыпание пламени искрами
+@keyframes sparkBurst {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    /* Используем случайное смещение по оси X (--tx), которое задаётся инлайн */
+    transform: translate(var(--tx), -50px) scale(0.2);
+  }
+}
+
+// Стили для искр
+.spark {
+  position: absolute;
+  bottom: 0;
+  width: 4px;
+  height: 4px;
+  background: var(--accent-color);
+  border-radius: 50%;
+  animation: sparkBurst 1.5s forwards;
+}
+
+// ── Медиа-запрос для адаптации на маленьких устройствах ──
+@media (max-width: 768px) {
+  .splash-screen__sheet {
+    width: 60px;
+    height: 60px;
+  }
+
+  .splash-screen__logo {
+    font-size: 2.5rem;
+  }
+}

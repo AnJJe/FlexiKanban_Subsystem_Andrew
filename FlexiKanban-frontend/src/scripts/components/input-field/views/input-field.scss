@@ -1,0 +1,64 @@
+@use '../../../../css/parametrs/parametrs' as *;
+
+.input-field {
+  margin-bottom: 1.5rem;
+
+  label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: var(--text-color-2);
+  }
+
+  .required {
+    color: var(--error-color);
+    margin-left: 0.3rem;
+  }
+}
+
+.input-field-input {
+  width: 100%;
+  padding: 0.8rem;
+  padding-right: 2.5rem; // Make space for the icon
+  border: 1px solid var(--border-color);
+  border-radius: $border-radius-sm;
+  background: var(--secondary-bg);
+  color: var(--text-color);
+  margin-top: 2px;
+  transition: $base-transition;
+  box-sizing: border-box;
+
+  &.error {
+    border-color: var(--error-color);
+  }
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 10px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-color-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  top: 55%; // Center vertically relative to input height + margin
+  transform: translateY(-50%);
+
+  &:hover {
+    color: var(--accent-color);
+  }
+
+  svg {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+}

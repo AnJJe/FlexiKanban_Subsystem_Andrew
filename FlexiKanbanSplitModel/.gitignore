@@ -1,0 +1,34 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environments
+venv/
+env/
+.env
+.venv
+ENV/
+
+# ML Models and Weights (Large files)
+models/*/model.safetensors
+models/*/spiece.model
+models/*/*.bin
+
+# Logs
+logs/*.log
+*.log
+
+# Project specific
+.pytest_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+/CLAUDE.md
+/exported
+/AGENTS.md
+/INSTRUCTIONS.md

@@ -1,0 +1,560 @@
+Project board_and_chat_project_service_scope {
+  database_type: 'PostgreSQL'
+  Note: 'Project-service часть моей подсистемы плюс таблицы соседних подсистем, напрямую связанные с ней. Таблицы, связанные только транзитивно через project/users/templates, не включаются.'
+}
+
+TableGroup "Внешние таблицы первого круга" {
+  project
+  users
+  kanban_template
+}
+
+TableGroup "Доска и задачи" {
+  kanban
+  columns
+  kanban_task
+  kanban_task_column
+  kanban_task_time
+  kanban_task_status
+  kanban_task_rating
+  closure_table
+  task_reminder
+  task_note
+}
+
+TableGroup "Файлы доски и задачи" {
+  kanban_file
+  kanban_task_files
+  task_file
+}
+
+TableGroup "Анализ задачи" {
+  kano_task
+  kano_task_status
+  kano_task_rating
+  kano_task_column
+  moscow_task
+  moscow_task_status
+  moscow_task_rating
+  moscow_task_column
+  architecture_layer
+  architecture_entry
+  feature_store
+}
+
+TableGroup "Связи с chat-service" {
+  chat_link
+  global_user_chat_link
+  project_chat_postgres
+  kanban_chat_postgres
+  task_chat_postgres
+  user_chat_postgres
+  chat_data_mapping
+}
+
+Table project {
+  id uuid [pk, unique, not null]
+  user_id uuid [not null]
+  title text [not null]
+  comment text
+  is_deleted boolean [not null, default: false]
+  board_style jsonb
+  visible_for_roles "text[]"
+  task_reminder_frequency text
+  task_reminder_next_send timestamp
+  is_favorite boolean [not null, default: false]
+  avatar_path text
+  avatar_file_type text
+  title_moderated text
+  comment_moderated text
+  title_moderated_at timestamptz
+  comment_moderated_at timestamptz
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  avatar_needs_blur boolean [not null, default: false]
+  avatar_moderation_pending boolean [not null, default: false]
+  avatar_moderation_hash text
+
+  indexes {
+    title [name: 'project_index_0']
+  }
+
+  Note: 'Соседняя project-таблица. Включена, потому что kanban, chat_link и project_chat_postgres напрямую ссылаются на project_id.'
+}
+
+Table users {
+  id uuid [pk, unique, not null]
+  name text [not null]
+  avatar_url text
+  email text
+  enabled boolean [not null, default: true]
+  locked boolean [not null, default: false]
+  safe_mode boolean [not null, default: false]
+  technical_newsletter_subscribed boolean [not null, default: false]
+
+  Note: 'Соседняя user-таблица. Включена из-за прямых user_id/member_id/created_by связей в board/chat/task-контуре.'
+}
+
+Table kanban_template {
+  id uuid [pk, unique, not null]
+  author_id uuid [not null]
+  name text [not null]
+  who_can_use "uuid[]"
+  description text
+  comment text
+  structure jsonb
+  status jsonb
+
+  Note: 'Соседняя таблица шаблонов. Включена, потому что kanban.template_id напрямую ссылается на шаблон доски.'
+}
+
+Table kanban {
+  id uuid [pk, unique, not null]
+  project_id uuid [not null]
+  user_id uuid [not null]
+  template_id uuid
+  title text [not null]
+  comment text
+  is_deleted boolean [not null, default: false]
+  status jsonb [note: 'JSON со статусом, типом, порядком и служебными признаками доски.']
+  parent_id uuid [note: 'Родительская доска для вложенных сценариев.']
+  board_style jsonb
+  personal_style jsonb
+  title_moderated text
+  comment_moderated text
+  title_moderated_at timestamptz
+  comment_moderated_at timestamptz
+
+  Note: 'Доска проекта. Корневая сущность board-подсистемы.'
+}
+
+Table columns {
+  id uuid [pk, unique, not null]
+  kanban_id uuid [not null]
+  title text [not null]
+  comment text
+  color jsonb [not null]
+  position jsonb [not null, note: 'JSON-позиция колонки внутри доски/группы.']
+  is_deleted boolean [not null, default: false]
+  status jsonb [note: 'Например wip_limit, collapsed и другие UI/flow-признаки.']
+  visible_for_roles "text[]"
+  title_moderated text
+  comment_moderated text
+  title_moderated_at timestamptz
+  comment_moderated_at timestamptz
+
+  indexes {
+    title [name: 'columns_index_0']
+    kanban_id [name: 'columns_index_1']
+  }
+
+  Note: 'Колонка внутри канбан-доски.'
+}
+
+Table kanban_task {
+  id uuid [pk, unique, not null]
+  kanban_id uuid [not null]
+  title text [not null]
+  description text
+  performings "jsonb[]"
+  performings_img "text[]"
+  is_deleted boolean [not null, default: false]
+  status jsonb [note: 'JSON-статусы задачи: порядок, done/favorite, assignees, UI-признаки.']
+  comment text
+  visible_for_roles "text[]"
+  parent_tasks_id "uuid[]"
+  sub_project_id uuid [note: 'Ссылка на соседнюю project-таблицу, если задача раскрывается в подпроект.']
+  priority text
+  sprint jsonb
+  difficulty_of_implementation text
+  color_indication text
+  title_moderated text
+  description_moderated text
+  comment_moderated text
+  title_moderated_at timestamptz
+  description_moderated_at timestamptz
+  comment_moderated_at timestamptz
+
+  indexes {
+    title [name: 'kanban_task_index_0']
+    description [name: 'kanban_task_index_1']
+    sub_project_id [name: 'kanban_task_sub_project_idx']
+  }
+
+  Note: 'Задача на доске.'
+}
+
+Table kanban_task_column {
+  id uuid [pk, unique, not null, note: 'ID задачи.']
+  column uuid [not null, note: 'SQL column name: "column"; ID колонки.']
+
+  Note: 'Размещение задачи в конкретной колонке.'
+}
+
+Table kanban_task_time {
+  id uuid [pk, unique, not null, note: 'ID задачи.']
+  start_date timestamp
+  end_date timestamp
+
+  Note: 'Плановые даты задачи.'
+}
+
+Table kanban_task_status {
+  id uuid [pk, unique, not null, note: 'ID задачи.']
+  status text [not null]
+
+  Note: 'Текстовый статус задачи, если используется не только JSON status.'
+}
+
+Table kanban_task_rating {
+  id uuid [pk, unique, not null, note: 'ID задачи.']
+  quanity bigint [not null]
+  sum bigint [not null]
+
+  Note: 'Агрегированный рейтинг задачи. Имя quanity сохранено как в БД.'
+}
+
+Table task_reminder {
+  id uuid [pk, unique, not null]
+  task_id uuid [not null]
+  user_id uuid [not null]
+  frequency text [not null]
+  next_send timestamp
+
+  Note: 'Соседняя таблица напоминаний, напрямую связанная с задачей.'
+}
+
+Table task_note {
+  id uuid [pk, unique, not null]
+  kanban_task_id uuid [not null]
+  title text [not null]
+  content text
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+  note_type text [not null]
+
+  Note: 'Заметки по задаче, напрямую связанные с kanban_task.'
+}
+
+Table closure_table {
+  ancestor_id uuid [not null, unique, note: 'ID родительской задачи.']
+  descendant_id uuid [not null, note: 'ID дочерней доски/узла.']
+  ancestor_kanban_id uuid [not null]
+  depth integer [not null]
+  title text [not null]
+  description text
+  visible_for_roles text
+
+  indexes {
+    (ancestor_id, descendant_id) [pk, name: 'closure_table_pk']
+  }
+
+  Note: 'Резервная таблица иерархии задач и досок для поддеревьев.'
+}
+
+Table kanban_file {
+  id uuid [pk, unique, not null]
+  kanban_id uuid [not null]
+  file_url text [not null]
+  file_type text [not null]
+  uploaded_at timestamp [not null]
+  needs_blur boolean [not null, default: false]
+  moderation_pending boolean [not null, default: false]
+  moderation_hash text
+
+  Note: 'Файлы, прикрепленные к доске.'
+}
+
+Table kanban_task_files {
+  id uuid [pk, unique, not null]
+  kanban_task_id uuid [not null]
+  file_url text [not null]
+  file_type text [not null]
+  uploaded_at timestamp [not null]
+  needs_blur boolean [not null, default: false]
+  moderation_pending boolean [not null, default: false]
+  moderation_hash text
+
+  Note: 'Файлы, прикрепленные к задаче.'
+}
+
+Table task_file {
+  id uuid [pk, unique, not null]
+  task_id uuid [not null]
+  file_url text [not null]
+  file_type text [not null]
+  uploaded_at timestamp [not null]
+
+  Note: 'Устаревающая/альтернативная таблица файлов задач. В основном runtime используется kanban_task_files.'
+}
+
+Table kano_task {
+  id uuid [pk, unique, not null, note: 'Обычно ID анализируемой задачи.']
+  kanban_id uuid [not null]
+  title text [not null]
+  description text
+  performing text
+  performing_img text
+  is_deleted boolean [not null, default: false]
+  status jsonb
+  comment text
+  visible_for_roles "text[]"
+
+  Note: 'Kano-анализ задачи.'
+}
+
+Table kano_task_status {
+  id uuid [pk, unique, not null]
+  status text [not null]
+
+  Note: 'Статус Kano-анализа.'
+}
+
+Table kano_task_rating {
+  id uuid [pk, unique, not null]
+  quanity bigint [not null]
+  sum bigint [not null]
+
+  Note: 'Рейтинг Kano-анализа.'
+}
+
+Table kano_task_column {
+  id uuid [pk, unique, not null]
+  column uuid [not null]
+
+  Note: 'Привязка Kano-записи к колонке.'
+}
+
+Table moscow_task {
+  id uuid [pk, unique, not null, note: 'Обычно ID анализируемой задачи.']
+  kanban_id uuid [not null]
+  title text [not null]
+  description text
+  performing text
+  performing_img text
+  is_deleted boolean [not null, default: false]
+  status jsonb
+  comment text
+  visible_for_roles "text[]"
+
+  Note: 'MoSCoW-анализ задачи.'
+}
+
+Table moscow_task_status {
+  id uuid [pk, unique, not null]
+  status text [not null]
+
+  Note: 'Статус MoSCoW-анализа.'
+}
+
+Table moscow_task_rating {
+  id uuid [pk, unique, not null]
+  quanity bigint [not null, default: 0]
+  sum bigint [not null]
+
+  Note: 'Рейтинг MoSCoW-анализа.'
+}
+
+Table moscow_task_column {
+  id uuid [pk, unique, not null]
+  column uuid [not null]
+
+  Note: 'Привязка MoSCoW-записи к колонке.'
+}
+
+Table architecture_layer {
+  id uuid [pk, unique, not null]
+  title text [not null]
+  description text
+  source text [not null]
+  position integer
+
+  Note: 'Справочник архитектурных слоев. Включен из-за прямой связи architecture_entry с задачей.'
+}
+
+Table architecture_entry {
+  id uuid [pk, unique, not null]
+  layer_id uuid [not null]
+  source_type text [not null]
+  source_id uuid [not null, note: 'Для task-сценария это ID задачи.']
+  excerpt text [not null]
+  comment text
+  created_at timestamp [not null]
+
+  indexes {
+    (source_id, layer_id, created_at) [name: 'architecture_entry_source_lookup_idx']
+    (layer_id, created_at) [name: 'architecture_entry_layer_created_idx']
+  }
+
+  Note: 'Архитектурная выдержка, напрямую связанная с задачей через source_id/source_type.'
+}
+
+Table feature_store {
+  id uuid [pk, unique, not null]
+  entity_type text [not null, note: 'Например task или user.']
+  entity_id uuid [not null]
+  feature_name text [not null]
+  feature_value jsonb [not null]
+  timestamp timestamp [not null]
+
+  indexes {
+    (entity_id, entity_type) [name: 'feature_store_index_0']
+    feature_name [name: 'feature_store_index_1']
+  }
+
+  Note: 'Хранилище вычисленных признаков. В этой ERD показана task-связь entity_type=task.'
+}
+
+Table chat_link {
+  id uuid [pk, unique, not null]
+  chat_id text [not null, note: 'ID чата во внешнем chat-service.']
+  chat_type text [not null, note: 'project | kanban | task | user']
+  project_id uuid [not null]
+  board_id uuid [note: 'ID доски для board-chat.']
+  task_id uuid [note: 'ID задачи для task-chat.']
+  created_by uuid [not null]
+  created_at timestamp [not null, default: `now()`]
+
+  indexes {
+    chat_id [unique, name: 'chat_link_chat_id_key']
+    project_id [name: 'chat_link_project_idx']
+    board_id [name: 'chat_link_board_idx']
+    task_id [name: 'chat_link_task_idx']
+    project_id [unique, name: 'chat_link_project_scope_key']
+    board_id [unique, name: 'chat_link_board_scope_key']
+    task_id [unique, name: 'chat_link_task_scope_key']
+  }
+
+  Note: 'Связь сущностей board/chat-подсистемы с chat-service. Уникальные scope-индексы в БД являются partial: project scope, board scope, task scope.'
+}
+
+Table global_user_chat_link {
+  id uuid [pk, unique, not null]
+  chat_id text [not null]
+  chat_type text [not null, default: 'user']
+  member_a_user_id uuid [not null]
+  member_b_user_id uuid [not null]
+  created_by uuid [not null]
+  created_at timestamp [not null, default: `now()`]
+
+  indexes {
+    chat_id [unique, name: 'global_user_chat_link_chat_id_key']
+    (member_a_user_id, member_b_user_id) [unique, name: 'global_user_chat_link_member_pair_key']
+    member_a_user_id [name: 'global_user_chat_link_member_a_idx']
+    member_b_user_id [name: 'global_user_chat_link_member_b_idx']
+  }
+
+  Note: 'Глобальные direct-чаты между пользователями.'
+}
+
+Table project_chat_postgres {
+  project_id uuid [pk, unique, not null]
+  recent_messages jsonb
+  users_data "jsonb[]" [not null, note: 'Снимки участников.']
+  ava_url text
+  title text [not null]
+
+  Note: 'PostgreSQL-проекция project-чата для preview/recent.'
+}
+
+Table kanban_chat_postgres {
+  kanban_id uuid [pk, unique, not null]
+  recent_messages jsonb
+  users_data "jsonb[]" [not null, note: 'Снимки участников.']
+  ava_url text
+  title text [not null]
+
+  Note: 'PostgreSQL-проекция board-чата для preview/recent.'
+}
+
+Table task_chat_postgres {
+  task_id uuid [pk, unique, not null]
+  recent_messages jsonb
+  users_data "jsonb[]" [not null, note: 'Снимки участников.']
+  ava_url text
+  title text [not null]
+
+  Note: 'PostgreSQL-проекция task-чата для preview/recent.'
+}
+
+Table user_chat_postgres {
+  id uuid [pk, unique, not null]
+  app_user1_id uuid
+  app_user2_id uuid
+  recent_messages jsonb
+  user1_data jsonb [not null]
+  user2_data jsonb [not null]
+  ava_url text
+  title text [not null]
+
+  Note: 'PostgreSQL-проекция direct-чата.'
+}
+
+Table chat_data_mapping {
+  pg_id uuid [pk, unique, not null, note: 'ID локальной chat-проекции.']
+  external_chat_id text [not null]
+  external_db_type text [not null, note: 'Например cassandra.']
+  shard_id text [not null]
+  link_type text [not null, note: 'project_chat | kanban_chat | task_chat | user_chat']
+  sync_status text [not null, note: 'synced | pending | failed']
+  meta jsonb
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+
+  Note: 'Техническое соответствие PostgreSQL-проекции и внешнего chat backend.'
+}
+
+Ref: project.user_id > users.id
+Ref: kanban_template.author_id > users.id
+
+Ref: kanban.project_id > project.id
+Ref: kanban.user_id > users.id
+Ref: kanban.template_id > kanban_template.id
+Ref: kanban.parent_id > kanban.id
+Ref: columns.kanban_id > kanban.id
+Ref: kanban_task.kanban_id > kanban.id
+Ref: kanban_task.sub_project_id > project.id
+Ref: kanban_task_column.id > kanban_task.id
+Ref: kanban_task_column.column > columns.id
+Ref: kanban_task_time.id > kanban_task.id
+Ref: kanban_task_status.id > kanban_task.id
+Ref: kanban_task_rating.id > kanban_task.id
+Ref: task_reminder.task_id > kanban_task.id
+Ref: task_reminder.user_id > users.id
+Ref: task_note.kanban_task_id > kanban_task.id
+Ref: closure_table.ancestor_id > kanban_task.id
+Ref: closure_table.descendant_id > kanban.id
+Ref: closure_table.ancestor_kanban_id > kanban.id
+
+Ref: kanban_file.kanban_id > kanban.id
+Ref: kanban_task_files.kanban_task_id > kanban_task.id
+Ref: task_file.task_id > kanban_task.id
+
+Ref: kano_task.kanban_id > kanban.id
+Ref: kano_task.id > kanban_task.id
+Ref: kano_task_status.id > kano_task.id
+Ref: kano_task_rating.id > kano_task.id
+Ref: kano_task_column.id > kano_task.id
+Ref: kano_task_column.column > columns.id
+Ref: moscow_task.kanban_id > kanban.id
+Ref: moscow_task.id > kanban_task.id
+Ref: moscow_task_status.id > moscow_task.id
+Ref: moscow_task_rating.id > moscow_task.id
+Ref: moscow_task_column.id > moscow_task.id
+Ref: moscow_task_column.column > columns.id
+Ref: architecture_entry.layer_id > architecture_layer.id
+Ref: architecture_entry.source_id > kanban_task.id
+Ref: feature_store.entity_id > kanban_task.id
+
+Ref: chat_link.project_id > project.id
+Ref: chat_link.board_id > kanban.id
+Ref: chat_link.task_id > kanban_task.id
+Ref: chat_link.created_by > users.id
+Ref: global_user_chat_link.member_a_user_id > users.id
+Ref: global_user_chat_link.member_b_user_id > users.id
+Ref: global_user_chat_link.created_by > users.id
+Ref: project_chat_postgres.project_id > project.id
+Ref: kanban_chat_postgres.kanban_id > kanban.id
+Ref: task_chat_postgres.task_id > kanban_task.id
+Ref: user_chat_postgres.app_user1_id > users.id
+Ref: user_chat_postgres.app_user2_id > users.id

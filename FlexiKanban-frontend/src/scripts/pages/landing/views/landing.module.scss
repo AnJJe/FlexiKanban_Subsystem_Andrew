@@ -1,0 +1,203 @@
+.page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(var(--app-shell-viewport-height) - 80px);
+    text-align: center;
+    width: 100%;
+    padding: clamp(1rem, 4vw, 2rem);
+    box-sizing: border-box;
+    color: var(--text-color);
+    position: relative;
+    z-index: 10;
+}
+
+.hero {
+    width: 100%;
+    max-width: 800px;
+    text-align: center;
+    animation: landingFadeIn 1s ease-out;
+}
+
+.title {
+    margin-bottom: 1.5rem;
+    font-size: clamp(2.75rem, 13vw, 5rem);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -1px;
+    overflow-wrap: anywhere;
+    background: var(--accent-gradient);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: var(--landing-title-glow);
+    animation: landingSlideUp 0.8s ease-out;
+}
+
+.description {
+    margin-bottom: 3.5rem;
+    color: var(--text-color);
+    opacity: 0.9;
+    font-size: clamp(1.05rem, 4.5vw, 1.6rem);
+    font-weight: 500;
+    animation: landingSlideUp 1s ease-out 0.2s backwards;
+}
+
+.cta {
+    display: inline-block;
+    padding: 1.2rem 4rem;
+    font-size: 1.4rem;
+    font-weight: 800;
+    border-radius: 50px;
+    background: var(--accent-gradient);
+    color: var(--text-white);
+    text-decoration: none;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--landing-cta-shadow);
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    animation: landingSlideUp 1.2s ease-out 0.4s backwards;
+
+    &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: var(--landing-cta-shine);
+        transition: 0.5s;
+    }
+
+    &:hover {
+        transform: translateY(-5px) scale(1.05);
+        box-shadow: var(--landing-cta-hover-shadow);
+    }
+
+    &:hover::before {
+        left: 100%;
+    }
+
+    &:focus-visible {
+        outline: none;
+        transform: translateY(-5px) scale(1.05);
+        box-shadow:
+            var(--landing-cta-focus-ring),
+            var(--landing-cta-hover-shadow);
+    }
+}
+
+.features {
+    margin-top: 5rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+    width: 100%;
+    max-width: 1200px;
+}
+
+.featureCard {
+    background: var(--card-bg);
+    padding: 2rem;
+    border-radius: 16px;
+    border: 1px solid var(--border-color);
+    box-shadow: var(--card-shadow);
+    animation: landingFadeIn 1s ease-out 0.8s backwards;
+    transition: transform 0.3s ease;
+
+    &:hover {
+        transform: translateY(-5px);
+    }
+}
+
+.featureTitle {
+    margin-bottom: 1rem;
+    color: var(--text-color);
+}
+
+.featureDescription {
+    color: var(--text-color);
+}
+
+@media (max-width: 599px) {
+    .page {
+        padding: 1rem 1rem 2rem;
+    }
+
+    .title {
+        letter-spacing: -0.04em;
+    }
+
+    .description {
+        margin-bottom: 2.5rem;
+    }
+
+    .cta {
+        display: block;
+        width: min(100%, 320px);
+        max-width: 320px;
+        padding: 1rem 1.5rem;
+        font-size: 1.1rem;
+        margin: 0 auto;
+        box-sizing: border-box;
+    }
+
+    .features {
+        margin-top: 3rem;
+        gap: 1rem;
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero,
+    .title,
+    .description,
+    .cta,
+    .featureCard {
+        animation: none;
+    }
+
+    .cta,
+    .featureCard {
+        transition: none;
+    }
+
+    .cta::before {
+        transition: none;
+    }
+
+    .cta:hover,
+    .cta:focus-visible,
+    .featureCard:hover {
+        transform: none;
+    }
+
+    .cta:hover::before,
+    .cta:focus-visible::before {
+        left: -100%;
+    }
+}
+
+@keyframes landingFadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes landingSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

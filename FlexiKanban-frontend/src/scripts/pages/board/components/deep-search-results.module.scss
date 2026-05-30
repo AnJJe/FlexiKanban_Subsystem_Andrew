@@ -1,0 +1,238 @@
+.results {
+    position: relative;
+    border-radius: 16px;
+    border: 1px solid rgba(var(--board-section-accent-rgb), 0.24);
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    box-sizing: border-box;
+    background:
+        linear-gradient(
+            180deg,
+            rgba(var(--board-section-accent-rgb), 0.12) 0%,
+            rgba(var(--board-section-accent-rgb), 0.09) 100%
+        );
+    overflow: hidden;
+    transition: border-color 0.3s ease;
+
+    &:hover {
+        border-color: rgba(var(--board-section-accent-rgb), 0.42);
+    }
+}
+
+.header {
+    padding: 16px 24px;
+    background:
+        linear-gradient(
+            180deg,
+            rgba(var(--board-section-accent-rgb), 0.2) 0%,
+            rgba(var(--board-section-accent-rgb), 0.15) 100%
+        );
+    border-bottom: 1px solid rgba(var(--board-section-accent-rgb), 0.24);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.headerLeft {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.headerIcon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    color: var(--board-section-accent);
+}
+
+.headerTitle {
+    font-size: 1.25rem !important;
+    font-weight: 600 !important;
+    color: var(--text-color) !important;
+}
+
+.counter {
+    background-color: rgba(var(--board-section-accent-rgb), 0.28);
+    padding: 4px 12px;
+    border-radius: 12px;
+    color: var(--board-section-accent);
+    font-weight: 700;
+    font-size: 0.875rem;
+    white-space: nowrap;
+}
+
+.content {
+    padding: 16px 24px;
+    overflow-y: auto;
+    max-height: 60vh;
+
+    &::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    &::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: var(--border-color);
+        border-radius: 2px;
+    }
+}
+
+.loading,
+.empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 24px;
+}
+
+.spinner {
+    color: var(--accent-color) !important;
+}
+
+.loadingText,
+.emptyText {
+    color: var(--text-color-2) !important;
+}
+
+.loadingText {
+    margin-top: 8px !important;
+}
+
+.list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: flex-start;
+}
+
+.item {
+    flex: 1 1 260px;
+    max-width: 400px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 12px 16px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+    box-sizing: border-box;
+
+    &:hover {
+        border-color: var(--accent-color);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+        transform: translateY(-1px);
+    }
+}
+
+.itemMain {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.itemTitle {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600 !important;
+    color: var(--text-color) !important;
+}
+
+.itemTitleDone {
+    text-decoration: line-through;
+}
+
+.itemMeta {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.chip {
+    height: 20px !important;
+    font-size: 0.65rem !important;
+    font-weight: 600 !important;
+
+    :global(.MuiChip-label) {
+        font-size: inherit;
+        font-weight: inherit;
+        padding-inline: 8px;
+    }
+}
+
+.priorityCritical {
+    color: #fff !important;
+    background: #ef4444 !important;
+}
+
+.priorityHigh {
+    color: #fff !important;
+    background: #f97316 !important;
+}
+
+.priorityMedium {
+    color: #fff !important;
+    background: #ca8a04 !important;
+}
+
+.priorityLow {
+    color: #fff !important;
+    background: #22c55e !important;
+}
+
+.doneChip {
+    background: rgba(16, 185, 129, 0.15) !important;
+    color: #10b981 !important;
+}
+
+.itemDesc {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 0.78rem !important;
+    color: var(--text-color-2) !important;
+}
+
+.breadcrumbs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+    font-size: 0.72rem;
+    color: var(--text-color-2);
+}
+
+.breadcrumbSeparator {
+    opacity: 0.5;
+}
+
+.breadcrumbNode {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.pathNodeIcon {
+    font-size: 14px !important;
+    opacity: 0.7;
+}

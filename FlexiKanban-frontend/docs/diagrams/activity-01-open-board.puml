@@ -1,0 +1,176 @@
+@startuml activity-01-open-board
+
+!theme plain
+!pragma useVerticalIf on
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam activityFontSize 12
+skinparam activityArrowFontSize 11
+skinparam linetype ortho
+skinparam shadowing false
+skinparam roundcorner 10
+
+title Диаграмма деятельности 1 — Открытие доски и базовая работа с ней
+
+|#E8F4FD|Пользователь|
+start
+:Находится в рабочей области\nи открывает страницу проекта;
+
+|#FFF3E0|Фронтенд|
+if (Пользователь авторизован?) then (да)
+  :Роутинг допускает protected route\n/projects/:projectId;
+else (нет)
+  :Перенаправляет на /login;
+  stop
+endif
+
+:Монтирует страницу проекта\nuseProjectPagePresenter;
+
+fork
+  :GET /projects/{projectId};
+
+  |#E8F5E9|Сервис проектов|
+  :Проверяет JWT и доступ\nк проекту;
+  :Возвращает метаданные проекта;
+
+fork again
+  |#FFF3E0|Фронтенд|
+  :GET /projects/{projectId}/boards;
+
+  |#E8F5E9|Сервис проектов|
+  :Проверяет JWT и доступ\nк проекту;
+  :Возвращает список досок;
+end fork
+
+|#FFF3E0|Фронтенд|
+:Сортирует доски по position\nи отображает ProjectBoardsSection;
+:Фоново догружает preview досок\n(колонки + до 50 задач на доску);
+
+|#E8F4FD|Пользователь|
+:Нажимает на карточку доски;
+
+|#FFF3E0|Фронтенд|
+:BoardCard вызывает onOpenBoard(boardId);
+if (Есть parentProject и parentBoard\nв query?) then (да)
+  :navigate('/projects/{projectId}/boards/{boardId}'\n+ parentProject/parentBoard query);
+else (нет)
+  :navigate('/projects/{projectId}/boards/{boardId}');
+endif
+
+:Роутинг монтирует BoardPage\nдля /projects/:projectId/boards/:boardId;
+:useBoardPresenter собирает hooks\nи запускает useBoardData.loadData;
+
+fork
+  :GET /projects/{projectId}/boards/{boardId};
+
+  |#E8F5E9|Сервис проектов|
+  :Проверяет доступ к доске;
+  :Возвращает метаданные доски;
+
+fork again
+  |#FFF3E0|Фронтенд|
+  :GET /projects/{projectId}/boards/{boardId}/columns;
+
+  |#E8F5E9|Сервис проектов|
+  :Проверяет доступ к доске;
+  :Возвращает колонки доски;
+
+fork again
+  |#FFF3E0|Фронтенд|
+  :POST /projects/{projectId}/boards/{boardId}/tasks/search\n{} ;
+
+  |#E8F5E9|Сервис проектов|
+  :Выполняет поиск задач доски\nбез фильтров;
+  :Возвращает tasks и total;
+
+fork again
+  |#FFF3E0|Фронтенд|
+  :GET /projects/{projectId}/boards/{boardId}/files;
+
+  |#E8F5E9|Сервис проектов|
+  :Проверяет доступ к файлам доски;
+  :Возвращает список файлов доски;
+end fork
+
+|#FFF3E0|Фронтенд|
+if (Основные данные доски загружены?) then (да)
+  :Сохраняет board, columns,\ntasks, files в state;
+  :Снимает loading;
+else (ошибка)
+  :Показывает ошибку загрузки доски;
+  stop
+endif
+
+fork
+  :GET /projects/{projectId}/users\n?query=&limit=100;
+
+  |#E8F5E9|Сервис проектов|
+  :Возвращает участников проекта\nдля назначений и карточки задачи;
+
+fork again
+  |#FFF3E0|Фронтенд|
+  :POST /projects/{projectId}/boards/{boardId}/ws/token;
+
+  |#E8F5E9|Сервис проектов|
+  :Проверяет доступ к доске;
+  :Выдает краткоживущий board WS token;
+
+  |#FFF3E0|Фронтенд|
+  :Открывает WS\n/projects/{projectId}/boards/{boardId}/ws?token=...;
+
+  |#E8F5E9|Сервис проектов|
+  :Валидирует WS token;
+  :Подключает клиента к board room\nи user room;
+end fork
+
+|#FFF3E0|Фронтенд|
+:Рендерит BoardPageHeader,\nBoardColumnsSection, BoardFilesWidget;
+:Рендерит launcher чата доски\nбез загрузки истории сообщений;
+
+|#E8F4FD|Пользователь|
+:Видит доску с колонками,\nзадачами и файлами;
+
+while (Продолжает работу с доской?) is (да)
+  :Выбирает действие на доске;
+
+  |#FFF3E0|Фронтенд|
+  if (Действие с колонкой?) then (да)
+    :Создает, изменяет, удаляет\nили переставляет колонку;
+    :POST/PUT/DELETE .../columns\nили PUT .../columns/reorder;
+  elseif (Действие с задачей?) then (да)
+    :Создает, открывает, изменяет,\nудаляет, ищет или переносит задачу;
+    :POST/GET/PUT/DELETE .../tasks\nPOST .../tasks/search\nPOST .../tasks/{taskId}/move;
+  elseif (Файлы доски?) then (да)
+    :Загружает, скачивает\nили удаляет файл доски;
+    :POST .../boards/{boardId}/files\nGET/DELETE /projects/boards/files/{fileId};
+  else (Файлы задачи)
+    :Открывает список файлов задачи,\nзагружает, скачивает или удаляет файл;
+    :GET/POST .../tasks/{taskId}/files\nGET/DELETE /projects/boards/tasks/files/{fileId};
+  endif
+
+  |#E8F5E9|Сервис проектов|
+  :Проверяет JWT и доступ\nк доске, колонке, задаче или файлу;
+  :Сохраняет изменение,\nвозвращает данные или blob файла;
+  if (Изменены колонки или задачи?) then (да)
+    :Рассылает board WS событие\ncolumn.* / task.*;
+  else (файлы)
+    :Файловые операции выполняются\nбез board WS события;
+  endif
+
+  |#FFF3E0|Фронтенд|
+  :Обновляет локальный state,\nзакрывает модалки или запускает download;
+  if (Ответ с ошибкой?) then (да)
+    :Показывает toast\nи откатывает optimistic update\nили перезагружает данные доски;
+  else (нет)
+    :Показывает актуальное состояние\nколонок, задач и вложений;
+  endif
+
+  |#E8F4FD|Пользователь|
+endwhile (нет)
+
+:Завершает работу с доской;
+stop
+
+@enduml

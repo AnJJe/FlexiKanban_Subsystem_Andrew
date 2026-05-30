@@ -1,0 +1,191 @@
+@startuml interface-state-graph-flexikanban
+' Граф состояний интерфейса подсистемы FlexiKanban.
+' Методика: состояние — устойчивый режим UI; переход — событие пользователя,
+' callback, guard, HTTP/WS-результат или ошибка восстановления.
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam state {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+  FontColor #0F172A
+  StartColor #111827
+  EndColor #111827
+  ArrowColor #475569
+}
+skinparam linetype ortho
+skinparam shadowing false
+
+title Граф состояний интерфейса подсистемы FlexiKanban\n(доска, задачи, split, файлы, чаты, realtime)
+
+legend right
+  Узел = устойчивое состояние интерфейса.
+  Стрелка = событие пользователя, guard, callback, HTTP/WS-результат.
+  Ошибки и восстановление показаны явно.
+endlegend
+
+[*] --> Project : авторизован / открыт проект
+
+state "Страница проекта\nсписок досок, файлы, чат проекта" as Project
+
+state "Рабочая область доски" as Board {
+  [*] --> BoardLoading
+  state "Загрузка доски\nBoardPageSkeleton\nGET board/columns/tasks/files" as BoardLoading #E0F2FE
+  state "Ошибка загрузки\nAlert" as BoardError #FEE2E2
+  state "Доска готова\nколонки, задачи, файлы, чат доски" as BoardReady #DCFCE7
+  state "Поиск уровня доски\nmode=level" as LevelSearch
+  state "Рекурсивный поиск\nmode=deep\nDeepSearchResults" as DeepSearch
+  state "Подсветка найденной\nлокальной задачи" as Highlight
+  state "Модалка/меню колонки\nсоздание, имя, цвет, удаление" as ColumnModal #FFF3E0
+  state "Быстрое создание задачи\nв колонке" as QuickTask #FFF3E0
+  state "Drag and drop\nзадачи или колонки" as Dragging #FFF3E0
+  state "Синхронизация доски\nREST mutate + WS reload" as BoardSync #E0F2FE
+  state "Файлы доски\nvalidate/upload/download/delete" as BoardFiles #FFF3E0
+  state "Локальная ошибка\ntoast + rollback" as ToastError #FEE2E2
+
+  BoardLoading --> BoardReady : success
+  BoardLoading --> BoardError : HTTP error
+  BoardError --> BoardLoading : повторить
+  BoardReady --> LevelSearch : ввод поиска
+  LevelSearch --> BoardReady : очистить
+  BoardReady --> DeepSearch : mode=deep
+  DeepSearch --> Highlight : локальная задача
+  Highlight --> BoardReady : подсветка 5s
+  DeepSearch --> BoardLoading : задача на другой доске
+  BoardReady --> ColumnModal : добавить/изменить колонку
+  ColumnModal --> BoardSync : create/update/delete
+  BoardReady --> QuickTask : добавить задачу
+  QuickTask --> BoardSync : create task
+  BoardReady --> Dragging : drag start
+  Dragging --> BoardSync : drop -> move/reorder
+  BoardReady --> BoardFiles : файлы доски
+  BoardFiles --> BoardReady : операция завершена
+  BoardFiles --> ToastError : validation/API error
+  BoardSync --> BoardReady : OK / WS reload
+  BoardSync --> ToastError : API error
+  ToastError --> BoardReady : toast закрыт
+}
+
+Project --> BoardLoading : клик по доске
+
+state "Карточка задачи" as TaskDetail {
+  [*] --> TaskLoading
+  state "Открытие карточки\nзагрузка detail task" as TaskLoading #E0F2FE
+  state "Карточка задачи готова\nполя, команда, связи, видимость" as TaskReady #DCFCE7
+  state "Редактирование задачи" as TaskEdit #FFF3E0
+  state "Анализ задачи\nKano / MoSCoW" as Analysis #FFF3E0
+  state "Файлы задачи" as TaskFiles #FFF3E0
+  state "Подпроект\nдочерняя доска" as Subproject #FFF3E0
+  state "Удаление задачи" as TaskDelete #FEE2E2
+  state "Переход в чат задачи" as TaskChatEntry #FCE7F3
+
+  TaskLoading --> TaskReady : detail loaded
+  TaskReady --> TaskEdit : изменить поля
+  TaskEdit --> TaskReady : save OK
+  TaskReady --> Analysis : открыть анализ
+  Analysis --> TaskReady : сохранить/закрыть
+  TaskReady --> TaskFiles : файлы задачи
+  TaskFiles --> TaskReady : операция завершена
+  TaskReady --> Subproject : создать подпроект
+  TaskReady --> TaskDelete : delete
+  TaskReady --> TaskChatEntry : открыть чат задачи
+}
+
+BoardReady --> TaskLoading : клик по карточке
+TaskEdit --> ToastError : save error
+TaskDelete --> BoardSync : удалено
+Subproject --> BoardLoading : перейти во вложенную доску
+
+state "Декомпозиция задачи через split-service" as Split {
+  [*] --> SplitIdle
+  state "Секция разделения\nожидает действия" as SplitIdle
+  state "Проверка описания\n[description.trim()]" as SplitValidate #E0F2FE
+  state "POST /split-api/api/v1/tasks" as SplitRequest #E0F2FE
+  state "Polling результата\nGET /api/v1/tasks/{id}" as SplitPolling #E0F2FE
+  state "Черновики частей\nTaskSplitDraft[]" as SplitDrafts #FFF3E0
+  state "Применение split\nupdate source + create tasks" as SplitApply #E0F2FE
+  state "Ошибка split\nempty input / ERROR / timeout" as SplitError #FEE2E2
+
+  SplitIdle --> SplitValidate : Разделить задачу
+  SplitValidate --> SplitError : [описание пустое]
+  SplitValidate --> SplitRequest : [описание есть]
+  SplitRequest --> SplitPolling : 202 PENDING
+  SplitPolling --> SplitPolling : poll 1.2s
+  SplitPolling --> SplitDrafts : DONE && parts >= 2
+  SplitPolling --> SplitError : ERROR / timeout
+  SplitError --> SplitIdle : повторить/сбросить
+  SplitDrafts --> SplitDrafts : редактировать
+  SplitDrafts --> TaskReady : отклонить
+  SplitDrafts --> SplitApply : принять
+}
+
+TaskReady --> SplitIdle : открыть секцию split
+SplitApply --> BoardSync : update + create tasks
+
+state "Чаты и личные сообщения" as Chat {
+  [*] --> ChatClosed
+  state "Чат закрыт\nили свернут" as ChatClosed
+  state "DM modal\nrecent, search >=2, QR invite" as DMModal #FFF3E0
+  state "Инициализация чата\nuseWebSocketChat" as ChatInit #E0F2FE
+  state "Получение chat-token" as ChatToken #E0F2FE
+  state "REST история\n/v1/chats/.../messages" as ChatHistory #E0F2FE
+  state "WebSocket connect" as ChatConnect #E0F2FE
+  state "Чат готов\nmessages sorted, WS connected" as ChatReady #DCFCE7
+  state "Отправка текста\nчерез WS" as SendWS #E0F2FE
+  state "Отправка multipart\nREST fallback" as SendREST #E0F2FE
+  state "Редактирование\nчерез REST" as EditREST #E0F2FE
+  state "WS reconnect\nчерез 5 секунд" as Reconnect #FEE2E2
+
+  ChatClosed --> DMModal : открыть DM
+  DMModal --> ChatInit : выбрать/создать DM
+  ChatInit --> ChatToken : getOrFetchToken
+  ChatToken --> ChatHistory : REST history
+  ChatHistory --> ChatConnect : connect WS
+  ChatConnect --> ChatReady : onopen
+  ChatReady --> SendWS : text && WS open
+  SendWS --> ChatReady : message.created
+  ChatReady --> SendREST : attachments || fallback
+  SendREST --> ChatReady : REST OK
+  ChatReady --> EditREST : edit message
+  EditREST --> ChatReady : message.edited
+  ChatReady --> Reconnect : WS close != 1000
+  Reconnect --> ChatInit : через 5s
+}
+
+Project --> DMModal : личные сообщения
+BoardReady --> ChatInit : открыть чат доски
+TaskChatEntry --> ChatInit : ChatPanel task
+ChatReady --> BoardReady : закрыть чат
+
+state "Realtime и восстановление" as RT {
+  state "Board WS room" as BoardWS #CCFBF1
+  state "Событие board/column/task" as BoardEvent
+  state "Фоновая перезагрузка" as BoardReload #E0F2FE
+  state "board.deleted\nnavigate /projects/{id}" as BoardDeleted #FEE2E2
+  state "Chat WS room" as ChatWS #CCFBF1
+  state "message.created / message.edited" as MessageEvent
+  state "Скачивание вложения\nс chat-token" as AttachmentDownload #E0F2FE
+  state "Общая ошибка\nAPI/token/network" as CommonError #FEE2E2
+  state "Восстановление\nretry/reload/close" as Recovery
+
+  BoardWS --> BoardEvent : event received
+  BoardEvent --> BoardReload : updated/created/moved
+  BoardEvent --> BoardDeleted : board.deleted
+  BoardReload --> BoardReady : state refreshed
+  BoardDeleted --> Project : navigate
+  ChatWS --> MessageEvent : WS event
+  MessageEvent --> ChatReady : normalize + sort
+  ChatReady --> AttachmentDownload : download attachment
+  AttachmentDownload --> ChatReady : blob saved
+  CommonError --> Recovery : показать ошибку
+  Recovery --> BoardReady : reload/close
+  Recovery --> ChatInit : retry chat
+}
+
+BoardReady --> BoardWS : board WS connected
+ChatReady --> ChatWS : chat WS connected
+Reconnect --> CommonError : token/network error
+
+@enduml

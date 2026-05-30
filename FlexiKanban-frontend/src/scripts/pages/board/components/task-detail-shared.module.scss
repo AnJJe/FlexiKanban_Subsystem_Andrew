@@ -1,0 +1,193 @@
+.sectionHeader {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.sectionIcon {
+    font-size: 18px !important;
+    color: var(--accent-color) !important;
+    flex-shrink: 0;
+}
+
+.sectionTitle {
+    color: var(--text-color) !important;
+    font-weight: 600 !important;
+}
+
+.sectionDescription {
+    color: var(--text-color-2) !important;
+    margin-bottom: 12px !important;
+}
+
+.detailCard {
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+}
+
+.detailGrid {
+    display: grid;
+    gap: 12px;
+}
+
+.detailGridAuto {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.responsiveRow {
+    display: flex;
+    gap: 16px;
+    flex-direction: column;
+}
+
+.responsiveRow > * {
+    min-width: 0;
+    flex: 1 1 0;
+}
+
+.checkboxRow {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.checkboxLabel {
+    color: var(--text-color);
+}
+
+.autocomplete {
+    min-width: 0;
+    width: 100%;
+}
+
+.autocomplete :global(.MuiFormControl-root),
+.autocomplete :global(.MuiAutocomplete-inputRoot) {
+    width: 100%;
+    min-width: 0;
+}
+
+.autocomplete :global(.MuiAutocomplete-input) {
+    min-width: 72px !important;
+}
+
+.autocomplete :global(.MuiFormHelperText-root) {
+    overflow-wrap: anywhere;
+}
+
+.selectionChip {
+    background-color: rgba(var(--accent-color-rgb), 0.14) !important;
+    color: var(--text-color) !important;
+    border: 1px solid rgba(var(--accent-color-rgb), 0.28) !important;
+    border-radius: 8px !important;
+}
+
+.selectionChip :global(.MuiChip-label) {
+    color: inherit;
+}
+
+.selectionChip :global(.MuiChip-deleteIcon) {
+    color: var(--text-color-2);
+}
+
+.selectionChip :global(.MuiChip-deleteIcon:hover) {
+    color: var(--accent-color);
+}
+
+.dropdownPaper {
+    border-radius: 12px !important;
+    background: var(--surface-elevated) !important;
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--border-color) !important;
+    box-shadow: var(--card-shadow) !important;
+    overflow: hidden !important;
+}
+
+.dropdownPaper :global(.MuiAutocomplete-noOptions) {
+    color: var(--text-color-2);
+}
+
+.dropdownPaper :global(.MuiAutocomplete-option) {
+    color: var(--text-color);
+}
+
+.dropdownPaper :global(.MuiAutocomplete-option:hover) {
+    background: rgba(var(--accent-color-rgb), 0.1);
+}
+
+.optionMeta {
+    min-width: 0;
+}
+
+.optionTitle {
+    color: var(--text-color) !important;
+}
+
+.optionCaption {
+    color: var(--text-color-2) !important;
+}
+
+.infoAlert {
+    border-radius: 12px !important;
+    background: var(--card-bg) !important;
+    color: var(--text-color) !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+.infoAlert :global(.MuiAlert-icon) {
+    color: var(--accent-color);
+}
+
+.errorAlert {
+    border-radius: 12px !important;
+    background: var(--card-bg) !important;
+    color: var(--text-color) !important;
+    border: 1px solid var(--error-color) !important;
+}
+
+.errorAlert :global(.MuiAlert-icon) {
+    color: var(--error-color);
+}
+
+.warningAlert {
+    background: var(--card-bg) !important;
+    color: var(--text-color) !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+.warningAlert :global(.MuiAlert-icon) {
+    color: var(--warning-text, #f59e0b);
+}
+
+.textMuted {
+    color: var(--text-color-2) !important;
+}
+
+.textPrimary {
+    color: var(--text-color) !important;
+}
+
+.smallCaption {
+    color: var(--text-color-2) !important;
+    font-size: 0.65rem !important;
+}
+
+.countBadge {
+    background-color: rgba(148, 163, 184, 0.2);
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    color: var(--text-color-2);
+    font-weight: 700;
+}
+
+@media (min-width: 600px) {
+    .responsiveRow {
+        flex-direction: row;
+    }
+}

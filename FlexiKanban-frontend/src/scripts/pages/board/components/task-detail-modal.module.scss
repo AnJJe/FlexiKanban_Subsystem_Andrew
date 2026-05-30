@@ -1,0 +1,180 @@
+.paper {
+    min-width: min(560px, calc(100vw - 32px));
+    max-width: 760px;
+}
+
+.content {
+    gap: 16px;
+    overflow-x: hidden;
+}
+
+.divider {
+    border-color: var(--border-color) !important;
+}
+
+.formRow {
+    display: flex;
+    gap: 16px;
+    flex-direction: column;
+}
+
+.formRow > * {
+    min-width: 0;
+    flex: 1 1 0;
+}
+
+.flagsRow {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.checkboxSuccess :global(.MuiCheckbox-root) {
+    color: var(--text-color-2);
+}
+
+.checkboxSuccess :global(.MuiCheckbox-root.Mui-checked) {
+    color: var(--success-border);
+}
+
+.checkboxAccent :global(.MuiCheckbox-root) {
+    color: var(--text-color-2);
+}
+
+.checkboxAccent :global(.MuiCheckbox-root.Mui-checked) {
+    color: var(--accent-color);
+}
+
+.priorityChipCritical {
+    background: var(--error-bg) !important;
+    color: var(--error-text) !important;
+    border: 1px solid var(--error-border) !important;
+}
+
+.priorityChipHigh {
+    background: rgba(var(--accent-color-rgb), 0.16) !important;
+    color: var(--accent-color) !important;
+    border: 1px solid rgba(var(--accent-color-rgb), 0.3) !important;
+}
+
+.priorityChipMedium {
+    background: rgba(var(--accent-color-rgb), 0.12) !important;
+    color: var(--text-color) !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+.priorityChipLow {
+    background: var(--success-bg) !important;
+    color: var(--success-text) !important;
+    border: 1px solid var(--success-border) !important;
+}
+
+.teamGrid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.teamGrid > * {
+    min-width: 0;
+}
+
+.loadingAlert {
+    margin-bottom: 16px;
+}
+
+.linksGrid {
+    display: grid;
+    gap: 16px;
+}
+
+.linkList {
+    display: grid;
+    gap: 6px;
+}
+
+.linkItem {
+    color: var(--accent-color);
+    font-size: 0.875rem;
+    text-decoration: none;
+    word-break: break-all;
+}
+
+.linkItem:hover {
+    text-decoration: underline;
+}
+
+.infoGrid {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.infoLabel {
+    color: var(--text-color-2) !important;
+    display: block !important;
+}
+
+.infoLabelSpaced {
+    color: var(--text-color-2) !important;
+    display: block !important;
+    margin-bottom: 8px !important;
+}
+
+.infoValue {
+    color: var(--text-color) !important;
+}
+
+.pathCard {
+    margin-top: 12px;
+}
+
+.pathList {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.pathChip {
+    background: transparent !important;
+    color: var(--text-color) !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+.alertList {
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.alertTitle {
+    color: var(--text-color) !important;
+    margin-bottom: 4px !important;
+}
+
+.subprojectRow {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    flex-direction: column;
+}
+
+.subprojectText {
+    color: var(--text-color-2) !important;
+    flex: 1;
+}
+
+.buttonIcon {
+    font-size: 16px !important;
+}
+
+@media (min-width: 600px) {
+    .formRow {
+        flex-direction: row;
+    }
+
+    .subprojectRow {
+        align-items: center;
+        flex-direction: row;
+    }
+}

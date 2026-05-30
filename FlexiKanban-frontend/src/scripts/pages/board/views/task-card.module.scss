@@ -1,0 +1,336 @@
+.card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 10px 12px 12px;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition:
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.22s ease-out;
+    position: relative;
+    overflow: hidden;
+    outline: none;
+    will-change: transform, box-shadow;
+
+    &:hover {
+        transform: translate3d(0, -1px, 0);
+        box-shadow: var(--card-hover-shadow);
+        border-color: var(--accent-color);
+    }
+
+    &:hover .chatButton {
+        opacity: 0.5;
+    }
+}
+
+.cardHighlighted {
+    animation: taskCardHighlight 2.4s ease-out forwards;
+    z-index: 5;
+}
+
+.cardDragging {
+    opacity: 0.28;
+    box-shadow: none;
+    border-color: rgba(var(--accent-color-rgb), 0.32);
+    background: rgba(var(--accent-color-rgb), 0.06);
+    transform: none !important;
+
+    &:hover {
+        transform: none;
+        box-shadow: none;
+        border-color: rgba(var(--accent-color-rgb), 0.32);
+    }
+}
+
+.cardOverlay {
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+    transform: none !important;
+    transition: none;
+
+    &:hover {
+        transform: none;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+        border-color: var(--border-color);
+    }
+}
+
+.colorStrip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    border-radius: 12px 12px 0 0;
+}
+
+.dragHandle {
+    position: absolute;
+    top: 10px;
+    right: 8px;
+    color: var(--text-color-2);
+    opacity: 0.3;
+    cursor: grab;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.2s, color 0.2s;
+    z-index: 10;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+
+    &:hover {
+        opacity: 1;
+        color: var(--accent-color);
+    }
+
+    &:active {
+        cursor: grabbing;
+    }
+}
+
+.dragHandleIcon {
+    font-size: 20px !important;
+}
+
+.chatButton {
+    position: absolute;
+    top: 10px;
+    right: 30px;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-color-2);
+    opacity: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    z-index: 10;
+
+    &:hover {
+        opacity: 1 !important;
+        color: var(--board-section-accent);
+        background: rgba(var(--board-section-accent-rgb), 0.12);
+    }
+}
+
+.chatIcon {
+    font-size: 14px !important;
+}
+
+.subprojectButton {
+    position: absolute;
+    top: 10px;
+    right: 52px;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--accent-color);
+    opacity: 0.7;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    z-index: 10;
+
+    &:hover {
+        opacity: 1 !important;
+        background: rgba(var(--accent-color-rgb), 0.1);
+        color: var(--accent-color);
+    }
+}
+
+.subprojectIcon {
+    font-size: 14px !important;
+}
+
+.title {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-color);
+    margin-bottom: 4px;
+    line-height: 1.3;
+    margin-top: 2px;
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+    min-width: 0;
+    padding-right: 28px;
+}
+
+.titleWithChat {
+    padding-right: 56px;
+}
+
+.titleWithSubproject {
+    padding-right: 80px;
+}
+
+.titleText {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.favoriteIcon {
+    font-size: 14px !important;
+    color: #f59e0b;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+.description {
+    font-size: 0.78rem;
+    color: var(--text-color-2);
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: 6px;
+}
+
+.footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: flex-start;
+    width: 100%;
+}
+
+.priority {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+    letter-spacing: 0.1px;
+}
+
+.priorityCritical {
+    background: rgba(239, 68, 68, 0.12);
+    color: #ef4444;
+}
+
+.priorityHigh {
+    background: rgba(249, 115, 22, 0.12);
+    color: #f97316;
+}
+
+.priorityMedium {
+    background: rgba(234, 179, 8, 0.12);
+    color: #ca8a04;
+}
+
+.priorityLow {
+    background: rgba(34, 197, 94, 0.12);
+    color: #22c55e;
+}
+
+.difficulty {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(99, 102, 241, 0.1);
+    color: var(--accent-color);
+    letter-spacing: 0.1px;
+}
+
+.doneBadge {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(16, 185, 129, 0.12);
+    color: #10b981;
+    letter-spacing: 0.1px;
+}
+
+.date {
+    font-size: 0.72rem;
+    color: var(--text-color-2);
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.dateOverdue {
+    color: #ef4444;
+    font-weight: 600;
+}
+
+.scheduleIcon {
+    font-size: 14px;
+}
+
+@keyframes taskCardHighlight {
+    0% {
+        box-shadow: 0 0 0 3px rgba(var(--accent-color-rgb), 0.6);
+        border-color: var(--accent-color);
+    }
+
+    40% {
+        box-shadow: 0 0 16px 4px rgba(var(--accent-color-rgb), 0.35);
+        border-color: var(--accent-color);
+    }
+
+    100% {
+        box-shadow: none;
+        border-color: var(--border-color);
+    }
+}
+
+@media (max-width: 599px) {
+    .footer {
+        align-items: flex-start;
+    }
+
+    .date {
+        align-self: flex-start;
+    }
+
+    .dragHandle {
+        opacity: 0.6;
+    }
+
+    .chatButton {
+        opacity: 0.6;
+    }
+}
+
+@media (hover: none) {
+    .dragHandle {
+        opacity: 0.6;
+    }
+
+    .chatButton {
+        opacity: 0.55;
+    }
+
+    .subprojectButton {
+        opacity: 1;
+    }
+}

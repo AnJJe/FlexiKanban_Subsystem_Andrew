@@ -1,0 +1,324 @@
+.slot {
+    height: auto;
+    width: var(--kanban-column-width);
+    flex: 0 0 var(--kanban-column-width);
+    min-width: var(--kanban-column-width);
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    align-self: flex-start;
+    overflow: visible;
+    transition: z-index 0s;
+    // Заметка: убирает браузерную обводку, создаваемую tab-index
+    outline: none;
+
+    &:focus,
+    &:focus-visible {
+        outline: none;
+    }
+}
+
+.column {
+    width: 100%;
+    min-width: var(--kanban-column-width);
+    max-width: var(--kanban-column-width);
+    flex: 0 0 var(--kanban-column-width);
+    background: var(--card-bg);
+    border-radius: 16px;
+    border: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 140px);
+    overflow: hidden;
+    transition: box-shadow 0.2s, border-color 0.2s;
+    position: relative;
+
+    &:hover {
+        box-shadow: var(--card-hover-shadow);
+    }
+}
+
+.columnDragging {
+    box-shadow: var(--card-hover-shadow);
+    transition: none;
+}
+
+.columnSettling {
+    animation: kanbanColumnSettleFade 220ms ease-out;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    // Внутренний радиус = внешний (16px) минус толщина бордера колонки (1px),
+    // иначе кривая хедера крупнее внутренней кривой контейнера и в углах
+    // просвечивает тёмная подложка card-bg.
+    border-radius: 15px 15px 0 0;
+    min-height: 48px;
+    position: relative;
+}
+
+.menuButtonTile {
+    background: rgba(0, 0, 0, 0.2) !important;
+    border-radius: 8px !important;
+    color: #fff !important;
+    width: 28px !important;
+    height: 28px !important;
+
+    &:hover {
+        background: rgba(0, 0, 0, 0.35) !important;
+    }
+}
+
+.titleTile {
+    flex: 1;
+    min-width: 0;
+    min-height: 20px;
+    background: rgba(0, 0, 0, 0.25);
+    border-radius: 8px;
+    padding: 4px 10px;
+    display: flex;
+    align-items: center;
+    cursor: default;
+}
+
+.title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #fff;
+    white-space: normal;
+    word-break: break-word;
+    line-height: 1.3;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.titleInput {
+    width: 100%;
+    border: none;
+    outline: none;
+    font-size: 0.9rem;
+    font-weight: 700;
+    background: transparent;
+    color: #fff;
+    font-family: inherit;
+
+    &::placeholder {
+        color: rgba(255, 255, 255, 0.5);
+    }
+}
+
+.countTile {
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+    padding: 2px 4px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    min-width: 24px;
+    text-align: center;
+}
+
+.dragHandle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.5);
+    cursor: grab;
+    padding: 2px;
+    border-radius: 6px;
+    transition: all 0.2s;
+    flex-shrink: 0;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+
+    &:hover {
+        color: #fff;
+    }
+
+    &:active {
+        cursor: grabbing;
+    }
+}
+
+.dragHandleIcon {
+    font-size: 18px;
+}
+
+.body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 60px;
+
+    &::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    &::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: var(--border-color);
+        border-radius: 2px;
+    }
+}
+
+.placeholder {
+    min-height: 40px;
+}
+
+.addTaskButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px;
+    border: none;
+    background: transparent;
+    color: var(--text-color-2);
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.2s;
+    border-top: 1px solid var(--border-color);
+    outline: none;
+
+    &:hover {
+        color: var(--accent-color);
+        background: rgba(var(--accent-color-rgb), 0.06);
+    }
+}
+
+.addTaskIcon {
+    font-size: 18px;
+}
+
+.menuPaper {
+    border-radius: 12px !important;
+    background: var(--card-bg) !important;
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border-color) !important;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15) !important;
+
+    :global(.MuiList-root) {
+        padding: 4px;
+    }
+}
+
+.menuItem {
+    border-radius: 8px !important;
+    margin: 4px !important;
+    color: var(--text-color) !important;
+    font-size: 0.85rem !important;
+}
+
+.menuItemDanger {
+    color: #ef4444 !important;
+}
+
+.menuItemIcon {
+    font-size: 18px;
+    margin-right: 8px;
+}
+
+.colorPicker {
+    position: absolute;
+    top: 56px;
+    right: 12px;
+    z-index: 20;
+    background: var(--card-bg);
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    min-width: 180px;
+}
+
+.colorSwatches {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 12px;
+}
+
+.colorSwatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 3px solid transparent;
+    transition:
+        transform 0.2s ease,
+        border-color 0.2s ease;
+
+    &:hover {
+        transform: scale(1.15);
+    }
+}
+
+.colorSwatchSelected {
+    border-color: var(--text-color);
+}
+
+.colorPickerClose {
+    width: 100%;
+    border: none;
+    background: transparent;
+    text-align: center;
+    padding: 4px 8px 8px;
+    cursor: pointer;
+    color: var(--text-color-2);
+    font-size: 0.8rem;
+
+    &:hover {
+        color: var(--text-color);
+    }
+}
+
+@keyframes kanbanColumnSettleFade {
+    0% {
+        opacity: 0.35;
+    }
+
+    100% {
+        opacity: 1;
+    }
+}
+
+@media (max-width: 599px) {
+    .slot {
+        width: 100%;
+        height: auto;
+        flex: none;
+    }
+
+    .column {
+        width: 100%;
+        min-width: 0;
+        max-width: none;
+        flex: none;
+        max-height: none;
+    }
+
+    .body {
+        overflow: visible;
+    }
+
+    .dragHandle {
+        opacity: 0.7;
+    }
+
+    .colorPicker {
+        right: auto;
+        left: 12px;
+    }
+}

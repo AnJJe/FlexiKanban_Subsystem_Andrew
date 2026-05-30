@@ -1,0 +1,253 @@
+Project chat_service_cassandra {
+  database_type: 'Cassandra'
+  Note: 'Keyspace flexikanban_chat. Точная схема создается в chat-service/internal/adapters/repository/cassandra/session.go. Связи ниже логические: Cassandra не хранит внешние ключи. Внешние project/kanban/task/app_user добавлены как таблицы первого круга.'
+}
+
+TableGroup "Внешние таблицы первого круга" {
+  project
+  kanban
+  kanban_task
+  app_user
+}
+
+Table project {
+  id uuid [pk, unique, not null]
+  user_id uuid [not null]
+  title text [not null]
+  comment text
+  is_deleted boolean [not null, default: false]
+  board_style jsonb
+  visible_for_roles "text[]"
+  task_reminder_frequency text
+  task_reminder_next_send timestamp
+  is_favorite boolean [not null, default: false]
+  avatar_path text
+  avatar_file_type text
+  created_at timestamp
+  updated_at timestamp
+
+  Note: 'Внешняя project-таблица: project_chat.project_id напрямую ссылается на нее.'
+}
+
+Table kanban {
+  id uuid [pk, unique, not null]
+  project_id uuid [not null]
+  user_id uuid [not null]
+  template_id uuid
+  title text [not null]
+  comment text
+  is_deleted boolean [not null, default: false]
+  status jsonb
+  parent_id uuid
+  board_style jsonb
+  personal_style jsonb
+
+  Note: 'Внешняя board-таблица: kanban_chat.kanban_id напрямую ссылается на нее.'
+}
+
+Table kanban_task {
+  id uuid [pk, unique, not null]
+  kanban_id uuid [not null]
+  title text [not null]
+  description text
+  performings "jsonb[]"
+  performings_img "text[]"
+  is_deleted boolean [not null, default: false]
+  status jsonb
+  comment text
+  visible_for_roles "text[]"
+  parent_tasks_id "uuid[]"
+  sub_project_id uuid
+  priority text
+  sprint jsonb
+  difficulty_of_implementation text
+  color_indication text
+
+  Note: 'Внешняя task-таблица: task_chat.id логически соответствует task chat scope.'
+}
+
+Table app_user {
+  id uuid [pk, not null]
+  name text [not null]
+  locked boolean [not null, default: false]
+  enable boolean [not null, default: true]
+  ended_game boolean [not null, default: false]
+  safe_mode boolean [not null, default: false]
+  marketing_newsletter_subscribed boolean [not null, default: false]
+  technical_newsletter_subscribed boolean [not null, default: false]
+  marketing_consent_given_at timestamp
+  avatar_url text
+  updated_at timestamp
+
+  Note: 'Внешняя user-service таблица: user_chat и user_profile_by_id хранят пользовательские ID.'
+}
+
+Table task_chat {
+  id uuid [pk, not null]
+  parent uuid
+  messages text
+  id_social_network "list<text>"
+  users_data "list<text>"
+  ava_url text
+  title text
+  data text
+
+  Note: 'Метаданные task-чата.'
+}
+
+Table kanban_chat {
+  kanban_id uuid [pk, not null]
+  recent_messages "list<text>"
+  id_social_network "list<text>"
+  users_data "list<text>"
+  ava_url text
+  title text
+  data text
+
+  Note: 'Метаданные board-чата.'
+}
+
+Table project_chat {
+  project_id uuid [pk, not null]
+  recent_messages "list<text>"
+  id_social_network "list<text>"
+  users_data "list<text>"
+  ava_url text
+  title text
+  data text
+
+  Note: 'Метаданные project-чата.'
+}
+
+Table user_chat {
+  id uuid [pk, not null]
+  app_user1_id uuid
+  app_user2_id uuid
+  recent_messages "list<text>"
+  id_social_network "list<text>"
+  user1_data text
+  user2_data text
+  ava_url text
+  title text
+  data text
+
+  Note: 'Метаданные direct-чата.'
+}
+
+Table user_chat_by_member {
+  member_user_id uuid [not null]
+  chat_id uuid [not null]
+  interlocutor_user_id uuid
+  interlocutor_data text
+
+  indexes {
+    (member_user_id, chat_id) [pk, name: 'user_chat_by_member_pk']
+  }
+
+  Note: 'Cassandra PRIMARY KEY ((member_user_id), chat_id). Индекс direct-чатов по участнику.'
+}
+
+Table user_profile_by_id {
+  user_id uuid [pk, not null]
+  display_name text
+  avatar_url text
+  email text
+  safe_mode boolean
+  updated_at timestamp
+
+  Note: 'Актуальная проекция профиля пользователя для гидрации sender/member/interlocutor.'
+}
+
+Table project_chat_messages {
+  chat_id uuid [not null]
+  edited_at timestamp [not null]
+  id uuid [not null]
+  sender_id uuid
+  sender_data text
+  content text
+  content_moderated text
+  moderation_status text
+  status text
+
+  indexes {
+    (chat_id, edited_at, id) [pk, name: 'project_chat_messages_pk']
+    sender_id [name: 'project_chat_messages_sender_id_idx']
+  }
+
+  Note: 'Cassandra PRIMARY KEY ((chat_id), edited_at, id), CLUSTERING ORDER BY (edited_at DESC, id DESC). content хранит JSON с текстом, вложениями и attributes.'
+}
+
+Table kanban_chat_messages {
+  chat_id uuid [not null]
+  edited_at timestamp [not null]
+  id uuid [not null]
+  sender_id uuid
+  sender_data text
+  content text
+  content_moderated text
+  moderation_status text
+  status text
+
+  indexes {
+    (chat_id, edited_at, id) [pk, name: 'kanban_chat_messages_pk']
+    sender_id [name: 'kanban_chat_messages_sender_id_idx']
+  }
+
+  Note: 'Cassandra PRIMARY KEY ((chat_id), edited_at, id), CLUSTERING ORDER BY (edited_at DESC, id DESC).'
+}
+
+Table task_chat_messages {
+  chat_id uuid [not null]
+  edited_at timestamp [not null]
+  id uuid [not null]
+  sender_id uuid
+  sender_data text
+  content text
+  content_moderated text
+  moderation_status text
+  status text
+
+  indexes {
+    (chat_id, edited_at, id) [pk, name: 'task_chat_messages_pk']
+    sender_id [name: 'task_chat_messages_sender_id_idx']
+  }
+
+  Note: 'Cassandra PRIMARY KEY ((chat_id), edited_at, id), CLUSTERING ORDER BY (edited_at DESC, id DESC).'
+}
+
+Table user_chat_messages {
+  chat_id uuid [not null]
+  edited_at timestamp [not null]
+  id uuid [not null]
+  sender_id uuid
+  sender_data text
+  content text
+  content_moderated text
+  moderation_status text
+  status text
+
+  indexes {
+    (chat_id, edited_at, id) [pk, name: 'user_chat_messages_pk']
+    sender_id [name: 'user_chat_messages_sender_id_idx']
+  }
+
+  Note: 'Cassandra PRIMARY KEY ((chat_id), edited_at, id), CLUSTERING ORDER BY (edited_at DESC, id DESC).'
+}
+
+Ref: project_chat_messages.chat_id > project_chat.project_id
+Ref: kanban_chat_messages.chat_id > kanban_chat.kanban_id
+Ref: task_chat_messages.chat_id > task_chat.id
+Ref: user_chat_messages.chat_id > user_chat.id
+Ref: user_chat_by_member.chat_id > user_chat.id
+Ref: project_chat.project_id > project.id
+Ref: kanban_chat.kanban_id > kanban.id
+Ref: task_chat.id > kanban_task.id
+Ref: user_chat.app_user1_id > app_user.id
+Ref: user_chat.app_user2_id > app_user.id
+Ref: user_profile_by_id.user_id > app_user.id
+Ref: project_chat_messages.sender_id > user_profile_by_id.user_id
+Ref: kanban_chat_messages.sender_id > user_profile_by_id.user_id
+Ref: task_chat_messages.sender_id > user_profile_by_id.user_id
+Ref: user_chat_messages.sender_id > user_profile_by_id.user_id
+Ref: user_chat_by_member.member_user_id > user_profile_by_id.user_id
+Ref: user_chat_by_member.interlocutor_user_id > user_profile_by_id.user_id

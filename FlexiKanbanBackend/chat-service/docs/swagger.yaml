@@ -1,0 +1,476 @@
+basePath: /api/v1
+definitions:
+  http.chatResponse:
+    properties:
+      avatar_url:
+        description: AvatarURL - ссылка на аватар.
+        type: string
+      external_parent_id:
+        description: ExternalParentID - идентификатор родительской сущности.
+        type: string
+      extra:
+        additionalProperties:
+          type: string
+        description: Extra - дополнительные поля.
+        type: object
+      id:
+        description: ID - идентификатор чата.
+        type: string
+      members:
+        description: Members - список участников.
+        items:
+          $ref: '#/definitions/http.memberPayload'
+        type: array
+      social_network:
+        additionalProperties:
+          type: string
+        description: SocialNetwork - социальные сети.
+        type: object
+      title:
+        description: Title - заголовок чата.
+        type: string
+      type:
+        description: Type - тип чата.
+        type: string
+    type: object
+  http.createChatRequest:
+    properties:
+      avatar_url:
+        description: AvatarURL - ссылка на аватар.
+        type: string
+      external_parent_id:
+        description: ExternalParentID - идентификатор родительской сущности.
+        type: string
+      extra:
+        additionalProperties:
+          type: string
+        description: Extra - дополнительные поля.
+        type: object
+      id:
+        description: ID - идентификатор чата.
+        type: string
+      members:
+        description: Members - список участников.
+        items:
+          $ref: '#/definitions/http.memberPayload'
+        type: array
+      social_network:
+        additionalProperties:
+          type: string
+        description: SocialNetwork - социальные сети.
+        type: object
+      title:
+        description: Title - заголовок чата.
+        type: string
+      type:
+        description: Type - тип чата.
+        type: string
+    type: object
+  http.createMessageRequest:
+    properties:
+      attributes:
+        additionalProperties:
+          type: string
+        description: Attributes - дополнительные данные.
+        type: object
+      content:
+        description: Content - текст сообщения.
+        type: string
+      id:
+        description: ID - идентификатор сообщения.
+        type: string
+      sender:
+        allOf:
+        - $ref: '#/definitions/http.messageSenderPayload'
+        description: Sender - пейлоад отправителя.
+      status:
+        description: Status - статус.
+        type: string
+    type: object
+  http.editMessageRequest:
+    properties:
+      content:
+        description: Content - обновленный текст сообщения.
+        type: string
+    type: object
+  http.errorResponse:
+    properties:
+      error:
+        description: Error - описание ошибки.
+        type: string
+    type: object
+  http.listMessagesResponse:
+    properties:
+      messages:
+        description: Messages - список сообщений.
+        items:
+          $ref: '#/definitions/http.messageResponse'
+        type: array
+      moderation_notice:
+        description: ModerationNotice - подсказка при длительном ожидании в safe-mode.
+        type: string
+      moderation_pending:
+        description: ModerationPending - не все сообщения успели пройти модерацию.
+        type: boolean
+      next_paging_token:
+        description: NextPagingToken - токен для следующей страницы.
+        type: string
+    type: object
+  http.memberPayload:
+    properties:
+      avatar_url:
+        description: AvatarURL - ссылка на аватар.
+        type: string
+      display_name:
+        description: DisplayName - отображаемое имя.
+        type: string
+      role:
+        description: Role - роль пользователя.
+        type: string
+      user_id:
+        description: UserID - идентификатор пользователя.
+        type: string
+    type: object
+  http.messageAttachmentPayload:
+    properties:
+      content_type:
+        description: ContentType - mime-тип.
+        type: string
+      file_name:
+        description: FileName - имя файла.
+        type: string
+      id:
+        description: ID - идентификатор вложения.
+        type: string
+      kind:
+        description: Kind - тип вложения.
+        type: string
+      sha256:
+        description: SHA256 - контрольная сумма.
+        type: string
+      size_bytes:
+        description: SizeBytes - размер файла.
+        type: integer
+      url:
+        description: URL - ссылка на скачивание.
+        type: string
+    type: object
+  http.messageResponse:
+    properties:
+      attachments:
+        description: Attachments - вложения.
+        items:
+          $ref: '#/definitions/http.messageAttachmentPayload'
+        type: array
+      attributes:
+        additionalProperties:
+          type: string
+        description: Attributes - дополнительные данные.
+        type: object
+      chat_id:
+        description: ChatID - идентификатор чата.
+        type: string
+      chat_type:
+        description: ChatType - тип чата.
+        type: string
+      content:
+        description: Content - текст.
+        type: string
+      edited_at:
+        description: EditedAt - время редактирования.
+        type: string
+      id:
+        description: ID - идентификатор сообщения.
+        type: string
+      moderation_notice:
+        description: ModerationNotice - подсказка для клиента при длительной модерации.
+        type: string
+      moderation_pending:
+        description: ModerationPending - true когда в safe-mode moderation еще не
+          завершилась.
+        type: boolean
+      moderation_status:
+        description: ModerationStatus - состояние модерации.
+        type: string
+      sender:
+        allOf:
+        - $ref: '#/definitions/http.messageSenderPayload'
+        description: Sender - отправитель.
+      status:
+        description: Status - статус.
+        type: string
+    type: object
+  http.messageSenderPayload:
+    properties:
+      avatar_url:
+        description: AvatarURL - ссылка на аватар.
+        type: string
+      display_name:
+        description: DisplayName - отображаемое имя.
+        type: string
+      role:
+        description: Role - роль.
+        type: string
+      user_id:
+        description: UserID - идентификатор пользователя.
+        type: string
+    type: object
+info:
+  contact: {}
+  description: Chat management HTTP+gRPC API
+  title: Chat Service API
+  version: "1.0"
+paths:
+  /chats:
+    post:
+      consumes:
+      - application/json
+      description: Creates a chat with metadata and members
+      parameters:
+      - description: Chat payload
+        in: body
+        name: chat
+        required: true
+        schema:
+          $ref: '#/definitions/http.createChatRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/http.chatResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.errorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.errorResponse'
+      summary: Create chat
+      tags:
+      - chats
+  /chats/{chatType}/{chatID}:
+    get:
+      consumes:
+      - application/json
+      description: Returns chat metadata by identifier
+      parameters:
+      - description: Chat type
+        enum:
+        - task
+        - kanban
+        - project
+        - user
+        in: path
+        name: chatType
+        required: true
+        type: string
+      - description: Chat identifier
+        in: path
+        name: chatID
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.chatResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.errorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.errorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.errorResponse'
+      summary: Get chat
+      tags:
+      - chats
+  /chats/{chatType}/{chatID}/messages:
+    get:
+      consumes:
+      - application/json
+      description: Returns messages for the chat with optional pagination
+      parameters:
+      - description: Chat type
+        enum:
+        - task
+        - kanban
+        - project
+        - user
+        in: path
+        name: chatType
+        required: true
+        type: string
+      - description: Chat identifier
+        in: path
+        name: chatID
+        required: true
+        type: string
+      - description: Max items to return
+        in: query
+        name: limit
+        type: integer
+      - description: Opaque pagination token
+        in: query
+        name: paging_token
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.listMessagesResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.errorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.errorResponse'
+      summary: List chat messages
+      tags:
+      - chats
+    post:
+      consumes:
+      - application/json
+      description: Stores a message in the chat and emits an event
+      parameters:
+      - description: Chat type
+        enum:
+        - task
+        - kanban
+        - project
+        - user
+        in: path
+        name: chatType
+        required: true
+        type: string
+      - description: Chat identifier
+        in: path
+        name: chatID
+        required: true
+        type: string
+      - description: Message payload
+        in: body
+        name: message
+        required: true
+        schema:
+          $ref: '#/definitions/http.createMessageRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/http.messageResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.errorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.errorResponse'
+      summary: Post message
+      tags:
+      - chats
+  /chats/{chatType}/{chatID}/ws:
+    get:
+      description: Upgrade to websocket for chat messages
+      parameters:
+      - description: Chat type
+        enum:
+        - task
+        - kanban
+        - project
+        - user
+        in: path
+        name: chatType
+        required: true
+        type: string
+      - description: Chat identifier
+        in: path
+        name: chatID
+        required: true
+        type: string
+      - description: Chat access token
+        in: query
+        name: token
+        required: true
+        type: string
+      responses:
+        "101":
+          description: Switching Protocols
+          schema:
+            type: string
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/http.errorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.errorResponse'
+      summary: Chat websocket
+      tags:
+      - chats
+  /chats/messages/{messageId}:
+    put:
+      consumes:
+      - application/json
+      description: Updates the message content and broadcasts a message.edited websocket
+        event
+      parameters:
+      - description: Message identifier
+        in: path
+        name: messageId
+        required: true
+        type: string
+      - description: Edit message payload
+        in: body
+        name: message
+        required: true
+        schema:
+          $ref: '#/definitions/http.editMessageRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.messageResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.errorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/http.errorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.errorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.errorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.errorResponse'
+      summary: Edit message
+      tags:
+      - chats
+swagger: "2.0"

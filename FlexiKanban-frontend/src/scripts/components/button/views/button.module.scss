@@ -1,0 +1,68 @@
+@use '../../../../css/parametrs/parametrs' as *;
+
+.btn {
+    height: 48px;
+    font-weight: 600 !important;
+    font-size: 1rem !important;
+    text-transform: none !important;
+    border-radius: 12px !important;
+    transition: all 0.2s ease-in-out !important;
+
+    &:hover {
+        transform: translateY(-2px);
+    }
+
+    &:disabled {
+        opacity: 0.7;
+        transform: none;
+    }
+
+    &--contained {
+        background: var(--accent-gradient) !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 14px 0 rgba(var(--accent-color-rgb), 0.39) !important;
+
+        &:hover {
+            box-shadow: 0 6px 20px rgba(var(--accent-color-rgb), 0.23) !important;
+        }
+    }
+
+    &--outlined {
+        border: 1px solid var(--accent-color) !important;
+        color: var(--accent-color) !important;
+        background: transparent !important;
+
+        &:hover {
+            background: rgba(var(--accent-color-rgb), 0.1) !important;
+        }
+    }
+
+    &--text {
+        color: var(--accent-color) !important;
+        background: transparent !important;
+
+        &:hover {
+            background: rgba(var(--accent-color-rgb), 0.1) !important;
+        }
+    }
+
+    &--custom-delete {
+        background: var(--btn-delete-gradient) !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 14px 0 rgba(var(--btn-delete-shadow), 0.39) !important;
+
+        &:hover {
+            box-shadow: 0 6px 20px rgba(var(--btn-delete-shadow), 0.23) !important;
+        }
+    }
+
+    &--custom-cancel {
+        background: var(--btn-cancel-bg) !important;
+        color: var(--btn-cancel-text) !important;
+        box-shadow: none !important;
+
+        &:hover {
+            background: var(--btn-cancel-hover) !important;
+        }
+    }
+}

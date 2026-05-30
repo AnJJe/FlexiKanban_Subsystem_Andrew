@@ -1,0 +1,311 @@
+@use '../../../../css/parametrs/parametrs' as *;
+@use '../../../../css/parametrs/basic-mixins' as *;
+
+.page {
+    padding: $section-padding;
+    max-width: $max-width;
+    margin: 0 auto;
+    z-index: $main-content-z-index;
+}
+
+.hero {
+    margin-bottom: 3rem;
+    text-align: center;
+}
+
+.title {
+    margin: 0;
+    color: var(--accent-color);
+    font-size: 2rem;
+    text-shadow: var(--page-title-shadow);
+    text-wrap: balance;
+}
+
+.titleUnderline {
+    width: 60px;
+    height: 4px;
+    background: var(--accent-gradient);
+    margin: 0.5rem auto 0;
+    border-radius: 2px;
+}
+
+.contentSection {
+    @include card-style;
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 5rem;
+    padding: clamp(1.5rem, 4vw, 4rem);
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+}
+
+.decorativeShape {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(40px);
+    z-index: 0;
+    opacity: 0.15;
+    pointer-events: none;
+}
+
+.decorativeShapePrimary {
+    top: -10%;
+    right: -5%;
+    width: 300px;
+    height: 300px;
+    background: var(--accent-color);
+    animation: float 8s ease-in-out infinite;
+}
+
+.decorativeShapeSecondary {
+    bottom: -10%;
+    left: -5%;
+    width: 200px;
+    height: 200px;
+    background: var(--tertiary-color);
+    animation: float 12s ease-in-out infinite reverse;
+}
+
+.grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 3rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+}
+
+.textBlock {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+}
+
+.sectionTitle {
+    position: relative;
+    width: fit-content;
+    margin: 0 0 1.5rem;
+    color: var(--accent-color);
+    font-size: clamp(1.75rem, 4vw, 2rem);
+    text-wrap: balance;
+
+    &::after {
+        content: '';
+        position: absolute;
+        bottom: -5px;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        background: linear-gradient(90deg, var(--accent-color), transparent);
+        border-radius: 2px;
+    }
+}
+
+.description {
+    margin: 0;
+    color: var(--text-color-2);
+    line-height: 1.8;
+    font-size: 1.15rem;
+}
+
+.valuesGrid {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.valueCard {
+    @include card-style;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+    padding: 1.5rem;
+    background: var(--secondary-bg);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border-color);
+    border-radius: $border-radius-md;
+    box-shadow: none;
+    color: var(--text-color);
+    font-weight: 500;
+    cursor: default;
+    user-select: none;
+    transition:
+        background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+    &:hover {
+        background: var(--card-bg);
+        border-color: var(--accent-color);
+        color: var(--accent-color);
+    }
+
+    &:hover .valueIcon {
+        transform: rotate(72deg);
+    }
+}
+
+.valueIcon {
+    flex-shrink: 0;
+    color: var(--accent-color);
+    font-size: 1.2rem;
+    opacity: 0.9;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.valueText {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.toolsSection {
+    margin: 4rem 0;
+    padding: $card-padding-md;
+    width: 100%;
+    box-sizing: border-box;
+    background: var(--secondary-bg);
+    border-radius: $border-radius-lg;
+}
+
+.toolsTitle {
+    margin: 0 0 3rem;
+    color: var(--accent-color);
+    text-align: center;
+    text-wrap: balance;
+}
+
+.toolsGrid {
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.toolCard {
+    @include card-style;
+    min-width: 0;
+    padding: $card-padding-md;
+    text-align: center;
+    color: var(--text-color-2);
+}
+
+.toolIcon {
+    display: inline-flex;
+    margin-bottom: 1rem;
+    color: var(--accent-color);
+    font-size: 3rem;
+    cursor: default;
+}
+
+.toolLabel {
+    margin: 0;
+    color: var(--text-color);
+    text-wrap: balance;
+}
+
+.ctaSection {
+    @include card-style;
+    margin-top: 3rem;
+    padding: $card-padding-md;
+    width: 100%;
+    box-sizing: border-box;
+    background: var(--cta-bg);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border-color);
+    color: var(--cta-text);
+    text-align: center;
+}
+
+.ctaText {
+    margin: 0 0 1rem;
+    color: var(--text-color-2);
+    font-size: 1.2rem;
+    text-wrap: pretty;
+}
+
+.ctaLink {
+    @include flex-center(0.5rem, inline-flex);
+    padding: 0.8rem 1.5rem;
+    border-radius: $border-radius-sm;
+    background: var(--accent-color-button);
+    color: var(--cta-link-text);
+    text-decoration: none;
+    font-weight: 700;
+    transition:
+        transform 0.3s var(--ease-out-quad),
+        background-color 0.3s var(--ease-out-quad),
+        box-shadow 0.3s var(--ease-out-quad);
+
+    &:hover {
+        transform: scale(1.1);
+    }
+}
+
+.ctaLinkIcon {
+    font-size: 1.5rem;
+}
+
+@media (max-width: $breakpoint-md) {
+    .page {
+        padding: 2rem 1rem;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .textBlock {
+        align-items: center;
+        text-align: center;
+    }
+
+    .sectionTitle {
+        &::after {
+            background: linear-gradient(90deg, transparent, var(--accent-color), transparent);
+        }
+    }
+
+    .valueCard {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 0.5rem;
+    }
+
+    .toolsGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .ctaSection {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .decorativeShapePrimary,
+    .decorativeShapeSecondary {
+        animation: none;
+    }
+}
+
+@keyframes float {
+    0% {
+        transform: translate(0, 0) rotate(0deg);
+    }
+
+    33% {
+        transform: translate(30px, -50px) rotate(5deg);
+    }
+
+    66% {
+        transform: translate(-20px, 20px) rotate(-5deg);
+    }
+
+    100% {
+        transform: translate(0, 0) rotate(0deg);
+    }
+}

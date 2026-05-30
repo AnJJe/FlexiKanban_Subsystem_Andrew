@@ -1,0 +1,61 @@
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Dependencies and virtual environments
+node_modules/
+venv/
+.venv/
+env/
+ENV/
+
+# Build and coverage output
+dist/
+build/
+coverage/
+htmlcov/
+target/
+
+# Python cache and tooling cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.ipynb_checkpoints/
+
+# Frontend and package manager cache
+.next/
+.nuxt/
+.cache/
+.parcel-cache/
+.vite/
+
+# Logs and temporary files
+logs/
+*.log
+tmp/
+temp/
+*.tmp
+*.bak
+*.bkp
+*.swp
+*.swo
+~$*
+
+# IDE and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Heavy ML artifacts are intentionally not stored in Git.
+/FlexiKanbanSplitModel/models/
+/FlexiKanbanSplitModel/exported/
+
+# Nested repositories must not become submodules here.
+**/.git/

@@ -1,0 +1,121 @@
+name: Deploy Fillusion Frontend
+
+on:
+  push:
+    branches:
+      - main
+
+env:
+  HOME_DIR: /home/flexikanban
+  FRONT_ROOT: /home/flexikanban/flexikanban-front
+  RELEASE_NAME: release_${{ github.run_number }}
+  RELEASES_DIR: /home/flexikanban/flexikanban-front/releases
+  CURRENT_LINK: /home/flexikanban/flexikanban-front/current
+  SHARED_DIR: /home/flexikanban/flexikanban-front/shared
+  KEEP_RELEASES: "3"
+  NODE_VERSION: "22.17.1"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build project (dist)
+        run: npm run build
+
+      - name: Cleanup unnecessary files
+        run: |
+          rm -rf .git .github .idea node_modules
+
+      - name: Prepare release directories on server
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            set -eu
+            if (set -o pipefail) 2>/dev/null; then
+              set -o pipefail
+            fi
+
+            RELEASE_PATH="${{ env.RELEASES_DIR }}/${{ env.RELEASE_NAME }}"
+            DIST_PATH="${RELEASE_PATH}/dist"
+
+            mkdir -p "${{ env.RELEASES_DIR }}" "${DIST_PATH}" "${{ env.SHARED_DIR }}"
+
+            if [ ! -w "${DIST_PATH}" ]; then
+              echo "Target directory is not writable: ${DIST_PATH}"
+              id
+              ls -ld "${{ env.HOME_DIR }}" "${{ env.FRONT_ROOT }}" "${{ env.RELEASES_DIR }}" "${RELEASE_PATH}" "${DIST_PATH}"
+              exit 1
+            fi
+
+      - name: Upload dist to server release directory
+        uses: appleboy/scp-action@v0.1.4
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          source: "dist/**"
+          target: "${{ env.RELEASES_DIR }}/${{ env.RELEASE_NAME }}/dist"
+
+      - name: Finalize release on server (symlink + cleanup)
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          envs: HOME_DIR,FRONT_ROOT,RELEASE_NAME,RELEASES_DIR,CURRENT_LINK,SHARED_DIR,KEEP_RELEASES
+          script: |
+            set -eu
+            if (set -o pipefail) 2>/dev/null; then
+              set -o pipefail
+            fi
+
+            RELEASE_PATH="${RELEASES_DIR}/${RELEASE_NAME}"
+            PUBLIC_PATH="${RELEASE_PATH}/dist"
+
+            echo "Using release at ${RELEASE_PATH}"
+            echo "Public path (dist) ${PUBLIC_PATH}"
+
+            mkdir -p "${RELEASES_DIR}" "${SHARED_DIR}"
+
+            # Подхватываем .env, если нужен
+            if [ -f "${SHARED_DIR}/.env" ]; then
+              cp -f "${SHARED_DIR}/.env" "${PUBLIC_PATH}/.env"
+            fi
+
+            # Переключаем current на dist
+            ln -sfn "${PUBLIC_PATH}" "${CURRENT_LINK}"
+            echo "Current release set → ${PUBLIC_PATH}"
+
+            # Чистка старых релизов, оставляем N штук
+            cd "${RELEASES_DIR}"
+            ls -1dt release_* | tail -n +$((KEEP_RELEASES + 1)) | xargs -r rm -rf || true
+
+      - name: Verify deployed directory
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            echo "=== Current symlink ==="
+            ls -ld ${{ env.CURRENT_LINK }}
+            echo "=== Current contents ==="
+            ls -la ${{ env.CURRENT_LINK }}

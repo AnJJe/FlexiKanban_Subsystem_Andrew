@@ -1,0 +1,131 @@
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.headerMeta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.headerIcon {
+    font-size: 18px !important;
+    color: var(--accent-color) !important;
+}
+
+.title {
+    color: var(--text-color) !important;
+    font-weight: 600 !important;
+}
+
+.uploadButton {
+    color: var(--accent-color) !important;
+}
+
+.uploadButton:hover {
+    background: rgba(var(--accent-color-rgb), 0.1) !important;
+}
+
+.uploadSpinner {
+    color: var(--accent-color) !important;
+}
+
+.hint {
+    display: block !important;
+    margin-bottom: 12px !important;
+    color: var(--text-color-2) !important;
+}
+
+.loadingState {
+    display: flex;
+    justify-content: center;
+    padding: 16px;
+}
+
+.emptyState {
+    color: var(--text-color-2) !important;
+    opacity: 0.6;
+    text-align: center;
+    padding: 8px 0;
+}
+
+.item {
+    position: relative;
+    padding: 12px;
+    border-radius: 10px;
+    background: rgba(148, 163, 184, 0.05);
+    border: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.item:hover {
+    border-color: var(--accent-color);
+}
+
+.item:hover .deleteButton {
+    opacity: 1;
+}
+
+.preview {
+    width: 72px;
+    height: 56px;
+    border-radius: 6px;
+    background: rgba(var(--accent-color-rgb), 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.previewImage {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.previewIcon {
+    font-size: 18px !important;
+    color: var(--accent-color) !important;
+}
+
+.meta {
+    overflow: hidden;
+    flex: 1;
+}
+
+.fileName {
+    color: var(--text-color) !important;
+    font-weight: 500 !important;
+    display: block !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fileDate {
+    color: var(--text-color-2) !important;
+    font-size: 0.65rem !important;
+}
+
+.deleteButton {
+    opacity: 0;
+    transition: opacity 0.2s;
+    color: var(--text-color-2) !important;
+    padding: 2px !important;
+}
+
+.deleteButton:hover {
+    color: #ef4444 !important;
+}
+
+.deleteIcon {
+    font-size: 14px !important;
+}

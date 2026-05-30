@@ -1,0 +1,399 @@
+@use '../../../../../css/parametrs/parametrs' as par;
+
+body.app-mobile-menu-open {
+  overflow: hidden;
+}
+
+.header {
+  background-color: var(--header-bg);
+  color: var(--header-text);
+  padding: 0.75rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--header-shadow);
+  transition: background-color var(--transition-duration),
+              color var(--transition-duration),
+              box-shadow var(--transition-duration);
+
+  // Градиентная полоска снизу
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--header-border);
+    opacity: 0.6;
+    transition: opacity var(--transition-duration);
+  }
+
+  &__nav {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 1rem;
+  }
+
+  &__top-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-shrink: 0;
+  }
+
+  &__logo {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    border: none;
+    background: none;
+    padding: 0;
+    text-decoration: none;
+    color: inherit;
+
+    &:focus-visible {
+      outline: none;
+      border-radius: par.$border-radius-md;
+      box-shadow: var(--focus-ring-shadow);
+    }
+  }
+
+  // Чтобы изменить размер логотипа — меняй значение height ниже.
+  // Например: height: 48px — меньше, height: 64px — крупнее.
+  // max-width можно не трогать: width подстраивается автоматически.
+  &__logo-img {
+    height: 56px;
+    width: auto;
+    max-width: 220px;
+    display: block;
+    object-fit: contain;
+  }
+
+  // ─── Десктопное меню ───
+  &__list--desktop {
+    display: flex;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    gap: 4px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  // ─── Мобильное меню (управляется framer-motion) ───
+  &__list--mobile {
+    display: none;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+  }
+
+  &__link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    color: inherit;
+    padding: 0.5rem 0.75rem;
+    border-radius: par.$border-radius-sm;
+    cursor: pointer;
+    position: relative;
+    border: none;
+    background: none;
+    font: inherit;
+    appearance: none;
+    transition: color 0.25s var(--ease-out-quad),
+                background-color 0.25s var(--ease-out-quad),
+                transform 0.2s var(--ease-out-quad);
+
+    .material-icons {
+      font-size: 20px;
+      transition: transform 0.3s var(--ease-out-quad);
+    }
+
+    &:hover {
+      color: var(--header-hover);
+      background-color: var(--header-link-hover-bg);
+
+      .material-icons {
+        transform: translateY(-1px);
+      }
+    }
+
+    &:active {
+      transform: scale(0.96);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring-shadow);
+    }
+  }
+
+  &__text {
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: opacity 0.3s ease;
+  }
+
+  // ─── Разделитель (десктоп) ───
+  &__divider {
+    width: 1px;
+    height: 20px;
+    background: var(--border-color);
+    margin: 0 0.25rem;
+    opacity: 0.5;
+  }
+
+  // ─── Разделитель (мобильный) ───
+  &__divider-mobile {
+    display: none;
+  }
+
+  // ─── Animated hamburger button ───
+  &__burger {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--border-color);
+    border-radius: par.$border-radius-md;
+    background: var(--header-link-hover-bg);
+    // Явно задаём цвет, чтобы currentColor у линий не унаследовал системный синий iOS Safari
+    color: var(--accent-color);
+    cursor: pointer;
+    position: relative;
+    transition:
+      background-color 0.3s var(--ease-out-quad),
+      border-color 0.3s var(--ease-out-quad),
+      box-shadow 0.3s var(--ease-out-quad);
+
+    &:hover {
+      background: rgba(var(--accent-color-rgb), 0.1);
+      border-color: rgba(var(--accent-color-rgb), 0.3);
+    }
+
+    &:active {
+      transform: scale(0.93);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring-shadow);
+    }
+  }
+
+  &__burger-line {
+    display: block;
+    width: 20px;
+    height: 2px;
+    background: currentColor;
+    border-radius: 2px;
+    position: absolute;
+    transition:
+      transform 0.35s cubic-bezier(0.68, -0.55, 0.27, 1.55),
+      opacity 0.25s ease,
+      width 0.3s var(--ease-out-quad);
+
+    // Три линии: верхняя, средняя, нижняя
+    &:nth-child(1) {
+      transform: translateY(-6px);
+    }
+
+    &:nth-child(2) {
+      transform: translateY(0);
+    }
+
+    &:nth-child(3) {
+      transform: translateY(6px);
+    }
+  }
+
+  // Состояние «X» при активном меню
+  &__burger--active {
+    border-color: rgba(var(--accent-color-rgb), 0.4);
+    background: rgba(var(--accent-color-rgb), 0.15);
+    box-shadow: 0 0 12px rgba(var(--accent-color-rgb), 0.2);
+
+    .header__burger-line {
+      &:nth-child(1) {
+        transform: rotate(45deg) translateY(0);
+      }
+
+      &:nth-child(2) {
+        opacity: 0;
+        width: 0;
+      }
+
+      &:nth-child(3) {
+        transform: rotate(-45deg) translateY(0);
+      }
+    }
+  }
+
+  // ─── Overlay (фон за мобильным меню) ───
+  &__overlay {
+    display: none;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   Мобильная версия (< 768px)
+   ═══════════════════════════════════════════════════════════ */
+@media (max-width: par.$breakpoint-md) {
+  .header {
+    &__nav {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      padding: 0;
+    }
+
+    &__top-row {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    // Скрываем десктопный список
+    &__list--desktop {
+      display: none;
+    }
+
+    // Показываем мобильное меню (framer-motion управляет видимостью)
+    &__list--mobile {
+      display: flex;
+      flex-direction: column;
+      list-style: none;
+      padding: 0.75rem 0 0.25rem;
+      margin: 0;
+      gap: 0.4rem;
+      overflow: hidden;
+    }
+
+    &__burger {
+      display: flex;
+    }
+
+    &__item {
+      width: 100%;
+    }
+
+    &__link {
+      width: 100%;
+      justify-content: flex-start;
+      padding: 0.8rem 1rem;
+      border-radius: par.$border-radius-md;
+      background: rgba(var(--accent-color-rgb), 0.06);
+      border: 1px solid rgba(var(--accent-color-rgb), 0.1);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition:
+        color 0.25s var(--ease-out-quad),
+        background-color 0.25s var(--ease-out-quad),
+        border-color 0.25s var(--ease-out-quad),
+        transform 0.2s var(--ease-out-quad),
+        box-shadow 0.25s var(--ease-out-quad);
+
+      .material-icons {
+        font-size: 22px;
+      }
+
+      &:hover {
+        background: rgba(var(--accent-color-rgb), 0.14);
+        border-color: rgba(var(--accent-color-rgb), 0.25);
+        box-shadow: 0 2px 12px rgba(var(--accent-color-rgb), 0.12);
+
+        .material-icons {
+          transform: translateX(2px);
+        }
+      }
+
+      &:active {
+        transform: scale(0.97);
+        background: rgba(var(--accent-color-rgb), 0.18);
+      }
+    }
+
+    &__text {
+      display: inline;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    // Мобильный разделитель — горизонтальная линия с акцентным градиентом
+    &__divider-mobile {
+      display: block;
+      list-style: none;
+      height: 1px;
+      margin: 0.35rem 1rem;
+      border: none;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(var(--accent-color-rgb), 0.3),
+        transparent
+      );
+    }
+
+    // Десктопный разделитель скрыт
+    &__divider {
+      display: none;
+    }
+
+    // Overlay
+    &__overlay {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 99;
+      background: rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    // Когда меню открыто — усилить фон хедера
+    &--menu-open {
+      background-color: var(--surface-elevated-strong);
+      box-shadow:
+        var(--header-shadow),
+        0 8px 32px -8px rgba(var(--accent-color-rgb), 0.15);
+    }
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   Компактный мобильный (< 450px)
+   ═══════════════════════════════════════════════════════════ */
+@media (max-width: 450px) {
+  .header {
+    padding: 0.6rem 0.65rem;
+  }
+
+  .header__link {
+    padding: 0.7rem 0.85rem;
+  }
+
+  .header__burger {
+    width: 40px;
+    height: 40px;
+  }
+
+  .header__burger-line {
+    width: 18px;
+  }
+}

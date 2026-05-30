@@ -1,0 +1,161 @@
+.container {
+    max-width: 440px;
+}
+
+.header {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 0.9rem;
+}
+
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    background: var(--accent-surface-soft);
+    color: var(--accent-color);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+.eyebrowIcon:global(.MuiSvgIcon-root) {
+    font-size: 16px;
+}
+
+.description {
+    margin-bottom: 1.25rem;
+}
+
+.panel {
+    width: 100%;
+}
+
+.actions {
+    margin-top: 0.9rem;
+}
+
+.loadingNote {
+    margin: 0;
+    color: var(--text-color-2);
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+.panelSuccess {
+    display: flex;
+    justify-content: center;
+}
+
+.successCard {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 1.5rem 1.25rem;
+    background: var(--accent-surface-subtle);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+}
+
+.avatarWrapper {
+    position: relative;
+    display: inline-flex;
+}
+
+.avatar:global(.MuiAvatar-root) {
+    width: 72px;
+    height: 72px;
+    background-color: var(--accent-color);
+    color: var(--text-white);
+    font-size: 1.4rem;
+    font-weight: 700;
+    border: 2px solid var(--accent-color);
+}
+
+.successCheck {
+    position: absolute;
+    right: -6px;
+    bottom: -6px;
+    width: 28px;
+    height: 28px;
+    color: #22c55e;
+    background: var(--card-bg);
+    border-radius: 50%;
+}
+
+.successName {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-color);
+    text-align: center;
+}
+
+.successHint {
+    font-size: 0.85rem;
+    color: var(--text-color-2);
+    text-align: center;
+}
+
+.spinner {
+    color: var(--accent-color);
+}
+
+.alertInfo {
+    margin-bottom: 1rem;
+}
+
+.alertInfo:global(.MuiAlert-root) {
+    background-color: var(--accent-surface-soft);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+}
+
+.alertInfo :global(.MuiAlert-icon) {
+    color: var(--accent-color);
+}
+
+.alertError {
+    margin-bottom: 1rem;
+}
+
+.alertError:global(.MuiAlert-root) {
+    background-color: var(--error-bg);
+    color: var(--error-text);
+    border: 1px solid var(--error-border);
+}
+
+.alertError :global(.MuiAlert-icon) {
+    color: var(--error-text);
+}
+
+.alertWarning {
+    margin-bottom: 1rem;
+}
+
+.alertWarning:global(.MuiAlert-root) {
+    background-color: var(--accent-surface-soft);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+}
+
+.alertWarning :global(.MuiAlert-icon) {
+    color: var(--accent-color);
+}
+
+@media (max-width: 480px) {
+    .container {
+        margin: 1rem;
+        padding: 1.5rem 1.25rem;
+    }
+
+    .successCard {
+        padding: 1.25rem 1rem;
+    }
+}

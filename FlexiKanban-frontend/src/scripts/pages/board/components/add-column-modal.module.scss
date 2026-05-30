@@ -1,0 +1,40 @@
+.paper {
+    min-width: min(400px, calc(100vw - 32px));
+}
+
+.content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.paletteLabel {
+    font-size: 0.9rem;
+    color: var(--text-color-2);
+    margin-bottom: 12px;
+    font-weight: 500;
+}
+
+.palette {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.swatch {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    cursor: pointer;
+    border: 3px solid transparent;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.swatch:hover {
+    transform: scale(1.15);
+}
+
+.swatchSelected {
+    border-color: var(--text-color);
+    box-shadow: 0 0 0 2px var(--accent-color);
+}

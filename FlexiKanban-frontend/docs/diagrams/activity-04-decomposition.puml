@@ -1,0 +1,85 @@
+@startuml activity-04-decomposition
+
+!theme plain
+!pragma useVerticalIf on
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam activityFontSize 12
+skinparam activityArrowFontSize 11
+skinparam linetype ortho
+skinparam shadowing false
+skinparam roundcorner 10
+
+title Диаграмма деятельности 4 — Декомпозиция задачи
+
+|#E8F4FD|Пользователь|
+start
+:Открывает карточку задачи\nна доске;
+
+|#FFF3E0|Фронтенд|
+:Показывает TaskDetailModal\nи блок «Разделение задачи»;
+
+|#E8F4FD|Пользователь|
+:Нажимает «Разделить задачу»;
+
+|#FFF3E0|Фронтенд|
+:Берет текущее описание задачи\nи выполняет локальную проверку;
+
+if (Описание заполнено?) then (да)
+  :POST /split-api/api/v1/tasks\nв Split Service;
+
+  |#E8F5E9|Бэкенд (Split Service, Project Service)|
+  :Split Service проверяет access token\nи создает split-job со статусом PENDING;
+  :Асинхронно разделяет текст\nи сохраняет DONE с частями\nили ERROR с причиной;
+
+  |#FFF3E0|Фронтенд|
+  while (Результат еще не готов?) is (да)
+    :GET /split-api/api/v1/tasks/{task_id};
+
+    |#E8F5E9|Бэкенд (Split Service, Project Service)|
+    :Split Service проверяет владельца\nи возвращает status;
+
+    |#FFF3E0|Фронтенд|
+  endwhile (DONE, ERROR или timeout)
+
+  if (Получены минимум две части?) then (да)
+    :Формирует редактируемые\nчерновики задач;
+
+    |#E8F4FD|Пользователь|
+    :Проверяет предложенные части;
+
+    if (Принять декомпозицию?) then (да)
+      :При необходимости правит\nназвания и описания частей;
+
+      |#FFF3E0|Фронтенд|
+      :Нормализует черновики\nи отправляет изменения\nв Project Service;
+
+      |#E8F5E9|Бэкенд (Split Service, Project Service)|
+      :Project Service проверяет доступ\nк проекту, доске и исходной задаче;
+      :Обновляет исходную задачу\nпервой частью декомпозиции;
+      :Создает задачи для остальных частей\nи сохраняет порядок карточек;
+      :Рассылает board WS события\ntask.updated, task.created, task.moved;
+
+      |#FFF3E0|Фронтенд|
+      :Перезагружает колонки и задачи,\nочищает черновики\nи показывает успешное завершение;
+
+    else (отклонить)
+      |#FFF3E0|Фронтенд|
+      :Очищает черновики\nи оставляет исходную задачу без изменений;
+    endif
+
+  else (нет)
+    :Показывает ошибку split-service\nили сообщение о timeout;
+  endif
+
+else (нет)
+  :Показывает ошибку:\nнужно заполнить описание задачи;
+endif
+
+|#E8F4FD|Пользователь|
+:Продолжает работу\nс обновленной доской;
+stop
+
+@enduml

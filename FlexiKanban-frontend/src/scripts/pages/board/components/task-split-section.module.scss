@@ -1,0 +1,48 @@
+.description {
+    color: var(--text-color-2) !important;
+    margin-bottom: 12px !important;
+}
+
+.infoAlert {
+    margin-bottom: 12px;
+}
+
+.actionsRow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.actionsRowWithDrafts {
+    margin-bottom: 16px;
+}
+
+.actionsHint {
+    color: var(--text-color-2) !important;
+}
+
+.draftList {
+    display: grid;
+    gap: 12px;
+}
+
+.draftCard {
+    display: grid;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 14px;
+    background: var(--secondary-bg);
+    border: 1px solid var(--border-color);
+}
+
+.draftTitle {
+    color: var(--text-color) !important;
+}
+
+.footerActions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}

@@ -1,0 +1,136 @@
+@use './parametrs/parametrs' as *;
+
+// Legacy system-notification (MUI Alert inline)
+.system-notification {
+    border-radius: 12px !important;
+    font-weight: 500 !important;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+
+    &--success {
+        background-color: var(--success-bg) !important;
+        border: 1px solid var(--success-border) !important;
+        color: var(--success-text) !important;
+
+        .MuiAlert-icon {
+            color: var(--success-text) !important;
+        }
+    }
+
+    &--error {
+        background-color: var(--error-bg) !important;
+        border: 1px solid var(--error-border) !important;
+        color: var(--error-text) !important;
+
+        .MuiAlert-icon {
+            color: var(--error-text) !important;
+        }
+    }
+}
+
+// ─── Toast Container ───
+.toast-container {
+    position: fixed;
+    bottom: 24px;
+    left: 24px;
+    // Держим toast-уведомления выше всех плавающих mobile/FAB-элементов и chat-overlay.
+    z-index: 2147483647;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+    max-width: 420px;
+}
+
+// ─── Individual Toast ───
+.toast {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px 12px 16px;
+    border-radius: 12px;
+    font-weight: 500;
+    font-size: 0.9rem;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15), 0 1px 4px rgba(0, 0, 0, 0.08);
+    pointer-events: all;
+    min-width: 260px;
+    overflow: hidden;
+
+    &__icon {
+        font-size: 20px !important;
+        flex-shrink: 0;
+    }
+
+    &__message {
+        flex: 1;
+        line-height: 1.4;
+    }
+
+    &__close {
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 2px;
+        display: flex;
+        align-items: center;
+        color: inherit;
+        opacity: 0.6;
+        border-radius: 4px;
+        transition: opacity 0.2s ease, background-color 0.2s ease;
+        flex-shrink: 0;
+
+        &:hover {
+            opacity: 1;
+            background-color: rgba(0, 0, 0, 0.06);
+        }
+
+        .material-icons {
+            font-size: 16px !important;
+        }
+    }
+
+    // ─── Severity variants ───
+    &--success {
+        background-color: var(--success-bg);
+        border: 1px solid var(--success-border);
+        color: var(--success-text);
+
+        .toast__icon {
+            color: var(--success-border);
+        }
+    }
+
+    &--error {
+        background-color: var(--error-bg);
+        border: 1px solid var(--error-border);
+        color: var(--error-text);
+
+        .toast__icon {
+            color: var(--error-border);
+        }
+    }
+
+    &--info {
+        background-color: var(--card-bg);
+        border: 1px solid var(--border-color);
+        color: var(--text-color);
+
+        .toast__icon {
+            color: var(--accent-color);
+        }
+    }
+}
+
+@media (max-width: 480px) {
+    .toast-container {
+        left: 12px;
+        right: 12px;
+        max-width: none;
+    }
+
+    .toast {
+        min-width: 0;
+    }
+}

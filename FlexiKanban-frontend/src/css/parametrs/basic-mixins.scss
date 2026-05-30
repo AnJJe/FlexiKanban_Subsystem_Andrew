@@ -1,0 +1,49 @@
+@use "./parametrs" as *;
+
+@mixin card-shadow-dark {
+  box-shadow:
+          0 8px 24px -6px rgba(0, 0, 0, 0.5),
+          0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+// Flex миксины
+@mixin flex-center($gap: 0, $display: flex) {
+  display: $display;
+  align-items: center;
+  gap: $gap;
+}
+
+@mixin flex-column {
+  display: flex;
+  flex-direction: column;
+}
+
+// Grid миксины
+@mixin responsive-grid($min-width: 200px) {
+  display: grid;
+  gap: 2rem;
+  grid-template-columns: repeat(auto-fit, minmax($min-width, 1fr));
+
+  @media (max-width: $breakpoint-md) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// Card миксин
+@mixin card-style {
+  background: var(--card-bg);
+  border-radius: $border-radius-lg;
+  box-shadow: $base-shadow;
+  transition: $base-transition;
+
+  &:hover {
+    box-shadow: $hover-shadow;
+  }
+}
+
+// Медиа запросы
+@mixin md-breakpoint {
+  @media (max-width: $breakpoint-md) {
+    @content;
+  }
+}

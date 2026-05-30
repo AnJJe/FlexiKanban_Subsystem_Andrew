@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package chat.event.v1;
+
+option go_package = "project-service-main/proto/chat/event/v1;chateventv1";
+
+import "google/protobuf/timestamp.proto";
+import "chat/v1/chat.proto";
+
+enum EventType {
+  EVENT_TYPE_UNSPECIFIED = 0;
+  EVENT_TYPE_CHAT_CREATED = 1;
+  EVENT_TYPE_MESSAGE_SENT = 2;
+  EVENT_TYPE_MESSAGE_UPDATED = 3;
+}
+
+message ChatEvent {
+  string event_id = 1;
+  EventType type = 2;
+  string chat_id = 3;
+  chat.v1.ChatType chat_type = 4;
+  google.protobuf.Timestamp occurred_at = 5;
+  chat.v1.ChatMetadata metadata = 6;
+  chat.v1.ChatMessage message = 7;
+  map<string, string> attributes = 8;
+}

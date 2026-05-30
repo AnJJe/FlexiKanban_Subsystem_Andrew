@@ -1,0 +1,22 @@
+.content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.intro {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.introIcon {
+    color: var(--accent-color) !important;
+    font-size: 20px !important;
+    flex-shrink: 0;
+}
+
+.introText {
+    color: var(--text-color-2) !important;
+}

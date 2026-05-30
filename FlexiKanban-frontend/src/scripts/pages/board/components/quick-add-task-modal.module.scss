@@ -1,0 +1,38 @@
+.paper {
+    min-width: min(400px, calc(100vw - 32px));
+}
+
+.content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.actions {
+    padding: 16px;
+    padding-top: 0;
+}
+
+.priorityChipCritical {
+    background: var(--error-bg) !important;
+    color: var(--error-text) !important;
+    border: 1px solid var(--error-border) !important;
+}
+
+.priorityChipHigh {
+    background: rgba(var(--accent-color-rgb), 0.16) !important;
+    color: var(--accent-color) !important;
+    border: 1px solid rgba(var(--accent-color-rgb), 0.3) !important;
+}
+
+.priorityChipMedium {
+    background: rgba(var(--accent-color-rgb), 0.12) !important;
+    color: var(--text-color) !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+.priorityChipLow {
+    background: var(--success-bg) !important;
+    color: var(--success-text) !important;
+    border: 1px solid var(--success-border) !important;
+}

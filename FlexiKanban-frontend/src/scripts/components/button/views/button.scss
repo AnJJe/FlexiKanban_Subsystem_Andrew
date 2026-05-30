@@ -1,0 +1,25 @@
+@use '../../../../css/parametrs/parametrs' as *;
+
+.button-1 {
+  width: 100%;
+  padding: 1rem;
+  background: var(--accent-color-button-1);
+  color: white;
+  border: none;
+  border-radius: $border-radius-sm;
+  cursor: pointer;
+  transition: $base-transition;
+  margin-top: 1rem;
+  font-family: 'Roboto', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 500;
+
+  &:hover {
+    background: var(--hover-color-button);
+  }
+
+  &:disabled {
+    background: var(--border-color);
+    cursor: not-allowed;
+  }
+}

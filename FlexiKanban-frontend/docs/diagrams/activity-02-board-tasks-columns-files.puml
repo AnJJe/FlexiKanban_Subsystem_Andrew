@@ -1,0 +1,345 @@
+@startuml activity-02-board-tasks-columns-files
+
+!theme plain
+!pragma useVerticalIf on
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam activityFontSize 12
+skinparam activityArrowFontSize 11
+skinparam linetype ortho
+skinparam shadowing false
+skinparam roundcorner 10
+
+title Диаграмма деятельности 2 — Работа с задачами, колонками и вложениями
+
+|#E8F4FD|Пользователь|
+start
+:Находится на открытой доске;
+
+|#FFF3E0|Фронтенд|
+:BoardPage уже загружена;\nboard WS подключен к project-service;
+
+while (Пользователь продолжает\nработу с доской?) is (да)
+  |#E8F4FD|Пользователь|
+  :Выбирает действие;
+
+  if (Работа с колонкой?) then (да)
+    if (Создать колонку?) then (да)
+      |#E8F4FD|Пользователь|
+      :Нажимает «+ колонка»\nи вводит данные;
+
+      |#FFF3E0|Фронтенд|
+      :Открывает AddColumnModal;
+      :POST /projects/{projectId}/boards/{boardId}/columns;
+
+      |#E8F5E9|Сервис проектов|
+      :Проверяет JWT и доступ к доске;
+      :Создает колонку;
+      :Рассылает column.created\nв board room;
+      :Возвращает созданную колонку;
+
+      |#FFF3E0|Фронтенд|
+      :Добавляет колонку в state;\nзакрывает модалку;
+
+    elseif (Переименовать или изменить цвет?) then (да)
+      |#E8F4FD|Пользователь|
+      :Меняет заголовок или цвет\nчерез меню колонки;
+
+      |#FFF3E0|Фронтенд|
+      :Сразу применяет optimistic update;
+      :PUT /projects/{projectId}/boards/{boardId}/columns/{columnId};
+
+      |#E8F5E9|Сервис проектов|
+      :Проверяет доступ и сохраняет изменения;
+      :Рассылает column.updated\nв board room;
+      :Возвращает обновленную колонку;
+
+      |#FFF3E0|Фронтенд|
+      if (Ответ успешный?) then (да)
+        :Сливает ответ сервера\nв локальный state;
+      else (ошибка)
+        :Показывает ошибку\nи перезагружает данные доски;
+      endif
+
+    elseif (Удалить колонку?) then (да)
+      |#E8F4FD|Пользователь|
+      :Подтверждает удаление колонки;
+
+      |#FFF3E0|Фронтенд|
+      :DELETE /projects/{projectId}/boards/{boardId}/columns/{columnId};
+
+      |#E8F5E9|Сервис проектов|
+      :Проверяет delete-доступ;
+      :Удаляет колонку;
+      :Рассылает column.deleted\nв board room;
+      :Возвращает 204;
+
+      |#FFF3E0|Фронтенд|
+      :Удаляет колонку из state\nи убирает ее задачи из UI;
+
+    else (Переставить колонку)
+      |#E8F4FD|Пользователь|
+      :Перетаскивает колонку;
+
+      |#FFF3E0|Фронтенд|
+      :Во время drag-over меняет\nпорядок optimistic state;
+      :PUT /projects/{projectId}/boards/{boardId}/columns/reorder;
+
+      |#E8F5E9|Сервис проектов|
+      :Сохраняет новый порядок;
+      :Рассылает column.reordered\nс column_ids;
+      :Возвращает 204;
+
+      |#FFF3E0|Фронтенд|
+      if (Сохранение успешно?) then (да)
+        :Оставляет новый порядок\nи кратко подсвечивает колонку;
+      else (ошибка)
+        :Откатывает порядок\nи перезагружает данные доски;
+      endif
+    endif
+
+  elseif (Работа с задачей?) then (да)
+    if (Создать задачу?) then (да)
+      |#E8F4FD|Пользователь|
+      :Нажимает «+ задача»\nв колонке и вводит данные;
+
+      |#FFF3E0|Фронтенд|
+      :Открывает QuickAddTaskModal;
+      :POST /projects/{projectId}/boards/{boardId}/tasks;
+
+      |#E8F5E9|Сервис проектов|
+      :Проверяет доступ и column_id;
+      :Создает задачу;
+      :Рассылает task.created\nв board room;
+      :Возвращает созданную задачу;
+
+      |#FFF3E0|Фронтенд|
+      :Добавляет задачу в state;\nзакрывает модалку;
+
+    elseif (Открыть карточку задачи?) then (да)
+      |#E8F4FD|Пользователь|
+      :Нажимает на TaskCard;
+
+      |#FFF3E0|Фронтенд|
+      :Открывает TaskDetailModal\nс текущими данными карточки;
+      :GET /projects/{projectId}/boards/{boardId}/tasks/{taskId};
+
+      |#E8F5E9|Сервис проектов|
+      :Проверяет доступ к задаче;
+      :Возвращает расширенные данные задачи;
+
+      |#FFF3E0|Фронтенд|
+      :Обновляет detailTask\nи показывает поля задачи;
+
+    elseif (Редактировать задачу?) then (да)
+      |#E8F4FD|Пользователь|
+      :Меняет поля в TaskDetailModal\nи сохраняет;
+
+      |#FFF3E0|Фронтенд|
+      :Сразу применяет optimistic update\nк списку и detailTask;
+      :PUT /projects/{projectId}/boards/{boardId}/tasks/{taskId};
+
+      |#E8F5E9|Сервис проектов|
+      :Проверяет доступ и связи задачи;
+      :Сохраняет изменения;
+      :Рассылает task.updated\nв board room;
+      :Возвращает обновленную задачу;
+
+      |#FFF3E0|Фронтенд|
+      if (Ответ успешный?) then (да)
+        :Сливает ответ сервера\nв список и detailTask;
+      else (ошибка)
+        :Показывает ошибку\nи перезагружает columns/tasks;
+      endif
+
+    elseif (Удалить задачу?) then (да)
+      |#E8F4FD|Пользователь|
+      :Подтверждает удаление задачи;
+
+      |#FFF3E0|Фронтенд|
+      :DELETE /projects/{projectId}/boards/{boardId}/tasks/{taskId};
+
+      |#E8F5E9|Сервис проектов|
+      :Проверяет delete-доступ;
+      :Удаляет задачу;
+      :Рассылает task.deleted\nв board room;
+      :Возвращает 204;
+
+      |#FFF3E0|Фронтенд|
+      :Удаляет задачу из state\nи закрывает detail modal;
+
+    else (Переместить задачу)
+      |#E8F4FD|Пользователь|
+      :Перетаскивает задачу\nмежду колонками или внутри колонки;
+
+      |#FFF3E0|Фронтенд|
+      :Во время drag-over меняет\ncolumn_id/position optimistic state;
+      :POST /projects/{projectId}/boards/{boardId}/tasks/{taskId}/move;
+
+      |#E8F5E9|Сервис проектов|
+      :Проверяет to_column_id\nи ordered_ids;
+      :Сохраняет позицию задачи;
+      :Рассылает task.moved\nи task.updated;
+      :Возвращает 204;
+
+      |#FFF3E0|Фронтенд|
+      if (Перемещение успешно?) then (да)
+        :Оставляет новый порядок задач;
+      else (ошибка)
+        :Откатывает задачи\nи перезагружает данные доски;
+      endif
+    endif
+
+  elseif (Поиск задач?) then (да)
+    |#E8F4FD|Пользователь|
+    :Вводит запрос и выбирает\nрежим level/deep;
+
+    |#FFF3E0|Фронтенд|
+    :Ждет debounce 300 мс;
+    :POST /projects/{projectId}/boards/{boardId}/tasks/search\nс query/mode/filters;
+
+    |#E8F5E9|Сервис проектов|
+    :Ищет задачи доски;\nв deep mode пропускает\nнедоступные вложенные ветки;
+    :Возвращает tasks и total;
+
+    |#FFF3E0|Фронтенд|
+    if (mode = deep?) then (да)
+      :Показывает DeepSearchResults;
+    else (level)
+      :Показывает найденные задачи\nв колонках текущей доски;
+    endif
+
+  elseif (Вложения доски?) then (да)
+    if (Загрузить файл доски?) then (да)
+      |#E8F4FD|Пользователь|
+      :Выбирает файл в BoardFilesWidget;
+
+      |#FFF3E0|Фронтенд|
+      :POST multipart\n/projects/{projectId}/boards/{boardId}/files;
+
+      |#E8F5E9|Сервис проектов|
+      :Проверяет доступ;\nвалидирует и сохраняет файл;
+      :Возвращает BoardFile;
+
+      |#FFF3E0|Фронтенд|
+      :Добавляет файл в files state;
+
+    elseif (Скачать файл доски?) then (да)
+      |#E8F4FD|Пользователь|
+      :Нажимает на файл доски;
+
+      |#FFF3E0|Фронтенд|
+      :GET /projects/boards/files/{fileId}\nresponseType=blob;
+
+      |#E8F5E9|Сервис проектов|
+      :Проверяет доступ;\nвозвращает blob и Content-Disposition;
+
+      |#FFF3E0|Фронтенд|
+      :Запускает browser download;
+
+    else (Удалить файл доски)
+      |#E8F4FD|Пользователь|
+      :Удаляет файл доски;
+
+      |#FFF3E0|Фронтенд|
+      :DELETE /projects/boards/files/{fileId};
+
+      |#E8F5E9|Сервис проектов|
+      :Проверяет доступ;\nудаляет файл;
+      :Возвращает 204;
+
+      |#FFF3E0|Фронтенд|
+      :Удаляет файл из files state;
+    endif
+
+    note right
+      В текущем коде операции файлов доски
+      не публикуют file.* WS-события.
+    end note
+
+  elseif (Вложения задачи?) then (да)
+    |#E8F4FD|Пользователь|
+    :Открывает TaskDetailModal\nи секцию «Файлы задачи»;
+
+    |#FFF3E0|Фронтенд|
+    :GET /projects/{projectId}/boards/{boardId}/tasks/{taskId}/files;
+
+    |#E8F5E9|Сервис проектов|
+    :Проверяет доступ к задаче;
+    :Возвращает список TaskFile;
+
+    |#FFF3E0|Фронтенд|
+    :Показывает TaskFilesPanel;
+
+    if (Загрузить файл задачи?) then (да)
+      |#E8F4FD|Пользователь|
+      :Выбирает файл;
+
+      |#FFF3E0|Фронтенд|
+      :Проверяет лимиты\n20 МБ, форматы, до 50 файлов;
+      :POST multipart\n/projects/{projectId}/boards/{boardId}/tasks/{taskId}/files;
+
+      |#E8F5E9|Сервис проектов|
+      :Проверяет доступ;\nвалидирует и сохраняет файл;
+      :Возвращает TaskFile;
+
+      |#FFF3E0|Фронтенд|
+      :Добавляет файл\nв локальный список задачи;
+
+    elseif (Скачать файл задачи?) then (да)
+      |#E8F4FD|Пользователь|
+      :Нажимает на файл задачи;
+
+      |#FFF3E0|Фронтенд|
+      :GET /projects/boards/tasks/files/{fileId}\nresponseType=blob;
+
+      |#E8F5E9|Сервис проектов|
+      :Проверяет доступ;\nвозвращает blob и имя файла;
+
+      |#FFF3E0|Фронтенд|
+      :Запускает browser download;
+
+    else (Удалить файл задачи)
+      |#E8F4FD|Пользователь|
+      :Удаляет файл задачи;
+
+      |#FFF3E0|Фронтенд|
+      :DELETE /projects/boards/tasks/files/{fileId};
+
+      |#E8F5E9|Сервис проектов|
+      :Проверяет доступ;\nудаляет файл;
+      :Возвращает 204;
+
+      |#FFF3E0|Фронтенд|
+      :Удаляет файл\nиз локального списка задачи;
+    endif
+
+    note right
+      Вложения задачи также не рассылаются
+      через board WS в текущей реализации.
+    end note
+
+  else (Входящее WS-событие от другого участника)
+    |#E8F5E9|Сервис проектов|
+    :Отправляет board WS event\ncolumn.* / task.* / board.*;
+
+    |#FFF3E0|Фронтенд|
+    if (Событие от текущего пользователя?) then (да)
+      :Игнорирует WS event;\nсвой UI уже обновлен локально;
+    else (нет)
+      :Обрабатывает событие:\nreload board/columns/tasks\nили точечно меняет state;
+    endif
+  endif
+
+  |#FFF3E0|Фронтенд|
+  :Показывает актуальное состояние\nколонок, задач и вложений;
+
+endwhile (нет)
+
+|#E8F4FD|Пользователь|
+:Завершает работу\nс задачами и колонками;
+stop
+
+@enduml
